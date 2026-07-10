@@ -55,7 +55,6 @@ class BusinessAdminsScreen extends StatelessWidget {
                   subtitle: Text(
                     'Yetkili: ${business.ownerName}\n'
                     'Admin E-posta: ${business.adminEmail}\n'
-                    'Admin Şifre: ${business.adminPassword}\n'
                     'Durum: ${business.isActive ? "Aktif" : "Pasif"}',
                   ),
                   trailing: const Icon(Icons.chevron_right),

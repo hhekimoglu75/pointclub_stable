@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/business.dart';
 import '../../models/staff_user.dart';
+import '../staff_admin_entry_screen.dart';
 
 import 'qr_transaction_screen.dart';
 import 'members_screen.dart';
@@ -73,7 +74,12 @@ class BusinessAdminDashboardScreen extends StatelessWidget {
         isVisible: canAccess((staff) => staff.canSeeMembers),
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => MembersScreen(business: business)),
+          MaterialPageRoute(
+            builder: (_) => MembersScreen(
+              business: business,
+              currentStaff: currentStaff,
+            ),
+          ),
         ),
       ),
       DashboardMenuItem(
@@ -196,6 +202,20 @@ class BusinessAdminDashboardScreen extends StatelessWidget {
         title: Text('${business.name} Paneli'),
         backgroundColor: Colors.deepPurple,
         foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            tooltip: 'Çıkış',
+            icon: const Icon(Icons.logout),
+            onPressed: () {
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(
+                  builder: (_) => const StaffAdminEntryScreen(),
+                ),
+                (_) => false,
+              );
+            },
+          ),
+        ],
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {

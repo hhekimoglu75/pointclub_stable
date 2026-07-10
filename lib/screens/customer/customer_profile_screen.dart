@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../models/business.dart';
 import '../../models/customer.dart';
 import '../../services/customer_service.dart';
+import '../customer/customer_join_screen.dart';
 import '../legal/legal_document_screen.dart';
 import 'customer_change_password_screen.dart';
 
@@ -27,7 +28,10 @@ class CustomerProfileScreen extends StatelessWidget {
 
     if (!context.mounted) return;
 
-    Navigator.pop(context);
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const CustomerJoinScreen()),
+    );
   }
 
   Future<void> deleteAccount(BuildContext context) async {

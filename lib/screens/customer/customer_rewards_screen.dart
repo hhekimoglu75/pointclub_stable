@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/business.dart';
@@ -5,9 +6,7 @@ import '../../models/customer.dart';
 import '../../models/customer_reward.dart';
 import '../../models/point_transaction.dart';
 import '../../models/reward_item.dart';
-import '../../services/customer_service.dart';
 import '../../services/customer_reward_service.dart';
-import '../../services/point_transaction_service.dart';
 import '../../services/reward_item_service.dart';
 
 class CustomerRewardsScreen extends StatelessWidget {
@@ -100,14 +99,12 @@ class CustomerRewardsScreen extends StatelessWidget {
 
     if (confirm != true) return;
 
-    final updatedCustomer = customer.copyWith(
-      totalPoints: customer.totalPoints - reward.requiredPoints,
-    );
+    try {
+      final updatedCustomer = customer.copyWith(
+        totalPoints: customer.totalPoints - reward.requiredPoints,
+      );
 
-    await CustomerService.updateCustomer(updatedCustomer, business.id);
-
-    await PointTransactionService.addTransaction(
-      PointTransaction(
+      final transaction = PointTransaction(
         id: 'PT-${DateTime.now().millisecondsSinceEpoch}',
         businessId: business.id,
         businessName: business.name,
@@ -120,11 +117,9 @@ class CustomerRewardsScreen extends StatelessWidget {
         type: 'spend',
         note: 'Ödül alımı: ${reward.name}',
         createdAt: DateTime.now(),
-      ),
-    );
+      );
 
-    await CustomerRewardService.addReward(
-      CustomerReward(
+      final customerReward = CustomerReward(
         id: 'CR-${DateTime.now().millisecondsSinceEpoch}',
         businessId: business.id,
         businessName: business.name,
@@ -138,20 +133,45 @@ class CustomerRewardsScreen extends StatelessWidget {
         sourceCampaignId: '',
         sourceCampaignName: 'Ödül Kataloğu',
         createdAt: DateTime.now(),
-      ),
-    );
+      );
 
-    if (reward.trackStock) {
-      await RewardItemService.updateReward(
-        reward.copyWith(stockQuantity: reward.stockQuantity - 1),
+      final batch = FirebaseFirestore.instance.batch();
+      final customerData = updatedCustomer.toJson()..['businessId'] = business.id;
+      batch.update(
+        FirebaseFirestore.instance.collection('customers').doc(customer.id),
+        customerData,
+      );
+      batch.set(
+        FirebaseFirestore.instance
+            .collection('point_transactions')
+            .doc(transaction.id),
+        transaction.toJson(),
+      );
+      batch.set(
+        FirebaseFirestore.instance
+            .collection('customer_rewards')
+            .doc(customerReward.id),
+        customerReward.toJson(),
+      );
+      if (reward.trackStock) {
+        batch.update(
+          FirebaseFirestore.instance.collection('reward_items').doc(reward.id),
+          reward.copyWith(stockQuantity: reward.stockQuantity - 1).toJson(),
+        );
+      }
+      await batch.commit();
+
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${reward.name} ödülü hesabınıza eklendi')),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Ödül alınamadı: $e')),
       );
     }
-
-    if (!context.mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${reward.name} ödülü hesabınıza eklendi')),
-    );
   }
 
   @override

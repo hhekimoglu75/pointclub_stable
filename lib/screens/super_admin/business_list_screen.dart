@@ -178,7 +178,6 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
                     Text('Kod: ${business.code}'),
                     Text('Yetkili: ${business.ownerName}'),
                     Text('Admin: ${business.adminEmail}'),
-                    Text('Şifre: ${business.adminPassword}'),
                     const SizedBox(height: 8),
                     Wrap(
                       children: [

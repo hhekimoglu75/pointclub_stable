@@ -4,18 +4,27 @@ import 'package:flutter/material.dart';
 import '../../models/business.dart';
 import '../../models/customer.dart';
 import '../../models/point_transaction.dart';
+import '../../models/staff_user.dart';
 import '../../services/customer_service.dart';
 import '../../services/point_transaction_service.dart';
 
 class MemberDetailScreen extends StatelessWidget {
   final Business business;
   final Customer customer;
+  final StaffUser? currentStaff;
 
   const MemberDetailScreen({
     super.key,
     required this.business,
     required this.customer,
+    this.currentStaff,
   });
+
+  bool get canResetPassword {
+    final staff = currentStaff;
+    if (staff == null || staff.isOwner) return true;
+    return staff.canResetCustomerPassword;
+  }
 
   String formatDate(DateTime date) {
     return '${date.day.toString().padLeft(2, '0')}.'
@@ -156,20 +165,22 @@ class MemberDetailScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton.icon(
-                  onPressed: () => sendResetMail(context, currentCustomer),
-                  icon: const Icon(Icons.lock_reset),
-                  label: const Text('Şifre Sıfırlama Maili Gönder'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.deepPurple,
-                    foregroundColor: Colors.white,
+              if (canResetPassword) ...[
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: ElevatedButton.icon(
+                    onPressed: () => sendResetMail(context, currentCustomer),
+                    icon: const Icon(Icons.lock_reset),
+                    label: const Text('Şifre Sıfırlama Maili Gönder'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.deepPurple,
+                      foregroundColor: Colors.white,
+                    ),
                   ),
                 ),
-              ),
+              ],
               const SizedBox(height: 18),
               const Text(
                 'Son TL Hareketleri',

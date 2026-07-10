@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../models/business.dart';
 import '../../models/customer.dart';
 import '../../services/customer_service.dart';
+import '../legal/legal_document_screen.dart';
 import 'customer_main_screen.dart';
 
 class CustomerRegisterScreen extends StatefulWidget {
@@ -27,6 +28,7 @@ class _CustomerRegisterScreenState extends State<CustomerRegisterScreen> {
   bool showPassword = false;
   bool showPasswordAgain = false;
   bool isSaving = false;
+  bool acceptedTerms = false;
 
   String lastValidBirthDate = '';
 
@@ -186,6 +188,15 @@ class _CustomerRegisterScreenState extends State<CustomerRegisterScreen> {
   }
 
   Future<void> register() async {
+    if (!acceptedTerms) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Devam etmek için gizlilik politikası ve kullanım şartlarını kabul edin'),
+        ),
+      );
+      return;
+    }
+
     if (!validateForm()) return;
 
     setState(() {
@@ -280,6 +291,12 @@ class _CustomerRegisterScreenState extends State<CustomerRegisterScreen> {
         context,
       ).showSnackBar(SnackBar(content: Text(message)));
     } catch (e) {
+      if (!mounted) return;
+
+      try {
+        await FirebaseAuth.instance.currentUser?.delete();
+      } catch (_) {}
+
       if (!mounted) return;
 
       setState(() {
@@ -495,6 +512,66 @@ class _CustomerRegisterScreenState extends State<CustomerRegisterScreen> {
           ),
 
           const SizedBox(height: 24),
+
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            value: acceptedTerms,
+            onChanged: isSaving
+                ? null
+                : (value) {
+                    setState(() {
+                      acceptedTerms = value ?? false;
+                    });
+                  },
+            title: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                const Text('Okudum ve kabul ediyorum: '),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const LegalDocumentScreen(
+                          type: LegalDocumentType.privacy,
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text(
+                    'Gizlilik Politikası',
+                    style: TextStyle(
+                      color: Colors.deepPurple,
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                ),
+                const Text(' ve '),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const LegalDocumentScreen(
+                          type: LegalDocumentType.terms,
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text(
+                    'Kullanım Şartları',
+                    style: TextStyle(
+                      color: Colors.deepPurple,
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            controlAffinity: ListTileControlAffinity.leading,
+          ),
+
+          const SizedBox(height: 16),
 
           SizedBox(
             height: 55,

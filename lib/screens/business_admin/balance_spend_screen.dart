@@ -1,12 +1,13 @@
 import 'dart:convert';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/business.dart';
 import '../../models/customer.dart';
 import '../../models/point_transaction.dart';
+import '../../utils/camera_access.dart';
 import '../../services/customer_service.dart';
-import '../../services/point_transaction_service.dart';
 import 'customer_qr_scanner_screen.dart';
 
 class BalanceSpendScreen extends StatefulWidget {
@@ -47,6 +48,9 @@ class _BalanceSpendScreenState extends State<BalanceSpendScreen> {
   }
 
   Future<void> scanCustomerQr(List<Customer> customers) async {
+    if (!await confirmCameraAccess(context)) return;
+    if (!mounted) return;
+
     final qrData = await Navigator.push<String>(
       context,
       MaterialPageRoute(builder: (_) => const CustomerQrScannerScreen()),
@@ -99,45 +103,64 @@ class _BalanceSpendScreenState extends State<BalanceSpendScreen> {
 
     setState(() => isSaving = true);
 
-    final updatedCustomer = customer.copyWith(
-      totalPoints: customer.totalPoints - amount,
-    );
+    try {
+      final updatedCustomer = customer.copyWith(
+        totalPoints: customer.totalPoints - amount,
+      );
 
-    await CustomerService.updateCustomer(updatedCustomer, widget.business.id);
+      final transaction = PointTransaction(
+        id: 'PT-${DateTime.now().millisecondsSinceEpoch}',
+        businessId: widget.business.id,
+        businessName: widget.business.name,
+        customerId: customer.id,
+        customerName: customer.fullName,
+        customerPhone: customer.phone,
+        amountPaid: amount.toDouble(),
+        pointPercent: 0,
+        earnedPoints: -amount,
+        type: 'spend',
+        note: noteController.text.trim().isEmpty
+            ? 'Kasada TL kullanımı'
+            : noteController.text.trim(),
+        createdAt: DateTime.now(),
+      );
 
-    final transaction = PointTransaction(
-      id: 'PT-${DateTime.now().millisecondsSinceEpoch}',
-      businessId: widget.business.id,
-      businessName: widget.business.name,
-      customerId: customer.id,
-      customerName: customer.fullName,
-      customerPhone: customer.phone,
-      amountPaid: amount.toDouble(),
-      pointPercent: 0,
-      earnedPoints: -amount,
-      type: 'spend',
-      note: noteController.text.trim().isEmpty
-          ? 'Kasada TL kullanımı'
-          : noteController.text.trim(),
-      createdAt: DateTime.now(),
-    );
+      final batch = FirebaseFirestore.instance.batch();
+      final customerData = updatedCustomer.toJson()
+        ..['businessId'] = widget.business.id;
+      batch.update(
+        FirebaseFirestore.instance.collection('customers').doc(customer.id),
+        customerData,
+      );
+      batch.set(
+        FirebaseFirestore.instance
+            .collection('point_transactions')
+            .doc(transaction.id),
+        transaction.toJson(),
+      );
+      await batch.commit();
 
-    await PointTransactionService.addTransaction(transaction);
+      if (!mounted) return;
 
-    if (!mounted) return;
+      setState(() {
+        isSaving = false;
+        selectedCustomer = updatedCustomer;
+        amountController.clear();
+        noteController.clear();
+      });
 
-    setState(() {
-      isSaving = false;
-      selectedCustomer = updatedCustomer;
-      amountController.clear();
-      noteController.clear();
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${customer.fullName} bakiyesinden $amount TL düşüldü'),
-      ),
-    );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${customer.fullName} bakiyesinden $amount TL düşüldü'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => isSaving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('İşlem kaydedilemedi: $e')),
+      );
+    }
   }
 
   @override

@@ -3,12 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:loyalty_platform/main.dart';
 
 void main() {
-  testWidgets('PointClub entry screen renders', (WidgetTester tester) async {
+  testWidgets('PointClub customer join screen renders', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const PointClubApp());
 
-    expect(find.text('PointClub'), findsOneWidget);
-    expect(find.text('Ana Admin Paneli'), findsOneWidget);
-    expect(find.text('İşletme Paneli'), findsOneWidget);
-    expect(find.text('Müşteri Uygulaması'), findsOneWidget);
+    expect(find.text('İşletmeye Katıl'), findsOneWidget);
+    expect(find.text('QR / Barkod Tara'), findsOneWidget);
+    expect(find.text('İşletme / yönetici girişi'), findsOneWidget);
   });
 }

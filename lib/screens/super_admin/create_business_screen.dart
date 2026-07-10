@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/business.dart';
 import '../../services/business_service.dart';
+import '../../services/password_hash_service.dart';
 
 class CreateBusinessScreen extends StatefulWidget {
   const CreateBusinessScreen({super.key});
@@ -199,7 +200,7 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
         ownerName: ownerName,
         adminEmail: email,
         adminUsername: adminUsername,
-        adminPassword: adminPassword,
+        adminPassword: PasswordHashService.hash(adminPassword),
         pointRate: 1.0,
         welcomeBonus: 100,
         birthdayBonus: 250,

@@ -290,25 +290,54 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
 
                 const SizedBox(height: 10),
 
-                Row(
-                  children: [
-                    Expanded(
-                      child: SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        value: rememberMe,
-                        onChanged: (value) {
-                          setState(() {
-                            rememberMe = value;
-                          });
-                        },
-                        title: const Text('Beni Hatırla'),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: sendPasswordResetEmail,
-                      child: const Text('Şifremi Unuttum'),
-                    ),
-                  ],
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    if (constraints.maxWidth < 360) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: rememberMe,
+                            onChanged: (value) {
+                              setState(() {
+                                rememberMe = value;
+                              });
+                            },
+                            title: const Text('Beni Hatırla'),
+                          ),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton(
+                              onPressed: sendPasswordResetEmail,
+                              child: const Text('Şifremi Unuttum'),
+                            ),
+                          ),
+                        ],
+                      );
+                    }
+
+                    return Row(
+                      children: [
+                        Expanded(
+                          child: SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: rememberMe,
+                            onChanged: (value) {
+                              setState(() {
+                                rememberMe = value;
+                              });
+                            },
+                            title: const Text('Beni Hatırla'),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: sendPasswordResetEmail,
+                          child: const Text('Şifremi Unuttum'),
+                        ),
+                      ],
+                    );
+                  },
                 ),
 
                 const SizedBox(height: 18),

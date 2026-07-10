@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/business.dart';
 import '../../models/staff_user.dart';
 import '../../services/staff_user_service.dart';
+import '../../services/password_hash_service.dart';
 
 class StaffManagementScreen extends StatelessWidget {
   final Business business;
@@ -228,12 +229,16 @@ class _AddStaffSheetState extends State<AddStaffSheet> {
     final phone = phoneController.text.trim();
     final password = passwordController.text.trim();
 
-    if (name.isEmpty || email.isEmpty || password.isEmpty) {
+    if (name.isEmpty || email.isEmpty || (!isEdit && password.isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Ad, e-posta ve şifre zorunlu')),
       );
       return;
     }
+
+    final storedPassword = isEdit && password.isEmpty
+        ? widget.existingUser!.password
+        : PasswordHashService.hash(password);
 
     setState(() => isSaving = true);
 
@@ -245,7 +250,7 @@ class _AddStaffSheetState extends State<AddStaffSheet> {
       fullName: name,
       email: email,
       phone: phone,
-      password: password,
+      password: storedPassword,
       role: role,
       isActive: isActive,
       canScanQr: canScanQr,

@@ -2,12 +2,18 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../../models/business.dart';
 import '../../models/customer.dart';
+import '../../models/staff_user.dart';
 import 'member_detail_screen.dart';
 
 class MembersScreen extends StatelessWidget {
   final Business business;
+  final StaffUser? currentStaff;
 
-  const MembersScreen({super.key, required this.business});
+  const MembersScreen({
+    super.key,
+    required this.business,
+    this.currentStaff,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +72,7 @@ class MembersScreen extends StatelessWidget {
                         builder: (_) => MemberDetailScreen(
                           business: business,
                           customer: customer,
+                          currentStaff: currentStaff,
                         ),
                       ),
                     );

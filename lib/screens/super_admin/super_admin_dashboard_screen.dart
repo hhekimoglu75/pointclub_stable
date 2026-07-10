@@ -1,6 +1,8 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../../models/business.dart';
 import '../../services/business_service.dart';
+import '../customer/customer_join_screen.dart';
 import 'create_business_screen.dart';
 import 'business_list_screen.dart';
 import 'backup_screen.dart';
@@ -41,6 +43,22 @@ class SuperAdminDashboardScreen extends StatelessWidget {
         title: const Text('Ana Admin Paneli'),
         backgroundColor: Colors.deepPurple,
         foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            tooltip: 'Çıkış',
+            icon: const Icon(Icons.logout),
+            onPressed: () async {
+              await FirebaseAuth.instance.signOut();
+              if (!context.mounted) return;
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(
+                  builder: (_) => const CustomerJoinScreen(),
+                ),
+                (_) => false,
+              );
+            },
+          ),
+        ],
       ),
       body: StreamBuilder<List<Business>>(
         stream: BusinessService.watchAllBusinesses(),

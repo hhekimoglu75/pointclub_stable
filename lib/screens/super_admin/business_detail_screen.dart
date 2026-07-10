@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/business.dart';
 import '../../services/business_service.dart';
+import '../../services/password_hash_service.dart';
 import 'business_logo_screen.dart';
 import '../business_admin/point_rules_screen.dart';
 import '../business_admin/campaigns_screen.dart';
@@ -168,9 +169,7 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
       text: widget.business.adminEmail,
     );
 
-    adminPasswordController = TextEditingController(
-      text: widget.business.adminPassword,
-    );
+    adminPasswordController = TextEditingController();
 
     contractAmountController = TextEditingController(
       text: widget.business.contractAmount.toString(),
@@ -200,7 +199,7 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
     final address = addressController.text.trim();
 
     final adminEmail = adminEmailController.text.trim();
-    final adminPassword = adminPasswordController.text.trim();
+    final newAdminPassword = adminPasswordController.text.trim();
 
     final contractAmountText = contractAmountController.text.trim();
     final contractAmount = contractAmountText.isEmpty
@@ -215,7 +214,6 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
         email.isEmpty ||
         address.isEmpty ||
         adminEmail.isEmpty ||
-        adminPassword.isEmpty ||
         contractAmount == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Lütfen zorunlu alanları doldurun')),
@@ -257,7 +255,9 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
       email: email,
       address: address,
       adminEmail: adminEmail,
-      adminPassword: adminPassword,
+      adminPassword: newAdminPassword.isEmpty
+          ? widget.business.adminPassword
+          : PasswordHashService.hash(newAdminPassword),
       contractAmount: contractAmount,
       contractCurrency: selectedCurrency,
       contractStartDate: contractStartDate,
@@ -655,7 +655,7 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
             controller: adminPasswordController,
             obscureText: !showPassword,
             decoration: InputDecoration(
-              labelText: 'Admin Şifre',
+              labelText: 'Yeni Admin Şifre (boş bırakılırsa değişmez)',
               suffixIcon: IconButton(
                 icon: Icon(
                   showPassword ? Icons.visibility_off : Icons.visibility,

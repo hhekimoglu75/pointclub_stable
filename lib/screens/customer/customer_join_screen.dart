@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+
 import '../../models/business.dart';
 import '../../services/business_service.dart';
+import '../../utils/camera_access.dart';
+import '../staff_admin_entry_screen.dart';
+import 'business_qr_scanner_screen.dart';
 import 'customer_login_screen.dart';
 import 'customer_scan_result_screen.dart';
-import 'business_qr_scanner_screen.dart';
 
 class CustomerJoinScreen extends StatefulWidget {
   const CustomerJoinScreen({super.key});
@@ -62,6 +65,9 @@ class _CustomerJoinScreenState extends State<CustomerJoinScreen> {
   }
 
   Future<void> scanQr() async {
+    if (!await confirmCameraAccess(context)) return;
+    if (!mounted) return;
+
     final qrData = await Navigator.push<String>(
       context,
       MaterialPageRoute(builder: (_) => const BusinessQrScannerScreen()),
@@ -87,7 +93,7 @@ class _CustomerJoinScreenState extends State<CustomerJoinScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F5FF),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(28),
         child: Center(
           child: Container(
@@ -212,6 +218,18 @@ class _CustomerJoinScreenState extends State<CustomerJoinScreen> {
                       ),
                     ),
                   ),
+                ),
+                const SizedBox(height: 20),
+                TextButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const StaffAdminEntryScreen(),
+                      ),
+                    );
+                  },
+                  child: const Text('İşletme / yönetici girişi'),
                 ),
               ],
             ),

@@ -9,6 +9,7 @@ import '../../services/customer_service.dart';
 import '../../services/point_rule_service.dart';
 import '../../services/point_transaction_service.dart';
 import '../../services/campaign_engine_service.dart';
+import '../../utils/camera_access.dart';
 import 'customer_qr_scanner_screen.dart';
 
 class QrTransactionScreen extends StatefulWidget {
@@ -62,6 +63,9 @@ class _QrTransactionScreenState extends State<QrTransactionScreen> {
   }
 
   Future<void> scanCustomerQr(List<Customer> customers) async {
+    if (!await confirmCameraAccess(context)) return;
+    if (!mounted) return;
+
     final qrData = await Navigator.push<String>(
       context,
       MaterialPageRoute(builder: (context) => const CustomerQrScannerScreen()),
@@ -154,62 +158,70 @@ class _QrTransactionScreenState extends State<QrTransactionScreen> {
       isSaving = true;
     });
 
-    final baseUpdatedCustomer = selectedCustomer!.copyWith(
-      totalPoints: selectedCustomer!.totalPoints + calculatedPoints,
-    );
+    try {
+      final baseUpdatedCustomer = selectedCustomer!.copyWith(
+        totalPoints: selectedCustomer!.totalPoints + calculatedPoints,
+      );
 
-    await CustomerService.updateCustomer(
-      baseUpdatedCustomer,
-      widget.business.id,
-    );
+      await CustomerService.updateCustomer(
+        baseUpdatedCustomer,
+        widget.business.id,
+      );
 
-    final transaction = PointTransaction(
-      id: 'PT-${DateTime.now().millisecondsSinceEpoch}',
-      businessId: widget.business.id,
-      businessName: widget.business.name,
-      customerId: selectedCustomer!.id,
-      customerName: selectedCustomer!.fullName,
-      customerPhone: selectedCustomer!.phone,
-      amountPaid: amount,
-      pointPercent: calculatedPercent,
-      earnedPoints: calculatedPoints,
-      type: 'earn',
-      note: 'Hesap üzerinden TL kazanımı',
-      createdAt: DateTime.now(),
-    );
+      final transaction = PointTransaction(
+        id: 'PT-${DateTime.now().millisecondsSinceEpoch}',
+        businessId: widget.business.id,
+        businessName: widget.business.name,
+        customerId: selectedCustomer!.id,
+        customerName: selectedCustomer!.fullName,
+        customerPhone: selectedCustomer!.phone,
+        amountPaid: amount,
+        pointPercent: calculatedPercent,
+        earnedPoints: calculatedPoints,
+        type: 'earn',
+        note: 'Hesap üzerinden TL kazanımı',
+        createdAt: DateTime.now(),
+      );
 
-    await PointTransactionService.addTransaction(transaction);
+      await PointTransactionService.addTransaction(transaction);
 
-    final bonusPoints = await CampaignEngineService.applyCampaignsAfterPurchase(
-      business: widget.business,
-      customer: baseUpdatedCustomer,
-      amountPaid: amount,
-    );
+      final bonusPoints = await CampaignEngineService.applyCampaignsAfterPurchase(
+        business: widget.business,
+        customer: baseUpdatedCustomer,
+        amountPaid: amount,
+      );
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    final finalCustomer = baseUpdatedCustomer.copyWith(
-      totalPoints: baseUpdatedCustomer.totalPoints + bonusPoints,
-    );
+      final finalCustomer = baseUpdatedCustomer.copyWith(
+        totalPoints: baseUpdatedCustomer.totalPoints + bonusPoints,
+      );
 
-    setState(() {
-      isSaving = false;
-      selectedCustomer = finalCustomer;
-      campaignBonusPoints = bonusPoints;
-      amountController.clear();
-      calculatedPercent = 0;
-      calculatedPoints = 0;
-    });
+      setState(() {
+        isSaving = false;
+        selectedCustomer = finalCustomer;
+        campaignBonusPoints = bonusPoints;
+        amountController.clear();
+        calculatedPercent = 0;
+        calculatedPoints = 0;
+      });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          bonusPoints > 0
-              ? '${finalCustomer.fullName} hesabına TL eklendi. Kampanya bonusu: $bonusPoints TL'
-              : '${finalCustomer.fullName} hesabına TL eklendi',
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            bonusPoints > 0
+                ? '${finalCustomer.fullName} hesabına TL eklendi. Kampanya bonusu: $bonusPoints TL'
+                : '${finalCustomer.fullName} hesabına TL eklendi',
+          ),
         ),
-      ),
-    );
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => isSaving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('İşlem kaydedilemedi: $e')),
+      );
+    }
   }
 
   @override

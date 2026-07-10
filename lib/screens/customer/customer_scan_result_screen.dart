@@ -70,6 +70,14 @@ class _CustomerScanResultScreenState extends State<CustomerScanResultScreen> {
       return;
     }
 
+    if (!foundBusiness.isActive) {
+      setState(() {
+        isLoading = false;
+        errorMessage = 'Bu işletme şu anda aktif değil';
+      });
+      return;
+    }
+
     setState(() {
       business = foundBusiness;
       isLoading = false;
