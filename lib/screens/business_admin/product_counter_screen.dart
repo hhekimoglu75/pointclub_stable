@@ -11,10 +11,7 @@ import '../../services/customer_product_counter_service.dart';
 class ProductCounterScreen extends StatefulWidget {
   final Business business;
 
-  const ProductCounterScreen({
-    super.key,
-    required this.business,
-  });
+  const ProductCounterScreen({super.key, required this.business});
 
   @override
   State<ProductCounterScreen> createState() => _ProductCounterScreenState();
@@ -28,22 +25,31 @@ class _ProductCounterScreenState extends State<ProductCounterScreen> {
   CampaignProduct? selectedProduct;
 
   final addedCountController = TextEditingController(text: '1');
+  final targetCountController = TextEditingController(text: '5');
 
   bool isSaving = false;
 
   Future<void> saveCounter() async {
     final addedCount = int.tryParse(addedCountController.text.trim()) ?? 0;
+    final targetCount = int.tryParse(targetCountController.text.trim()) ?? 0;
 
     if (selectedCustomer == null || selectedProduct == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Müşteri ve ürün seçiniz')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Müşteri ve ürün seçiniz')));
       return;
     }
 
     if (addedCount <= 0) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Geçerli adet giriniz')));
+      return;
+    }
+
+    if (targetCount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Geçerli adet giriniz')),
+        const SnackBar(content: Text('Geçerli hedef adet giriniz')),
       );
       return;
     }
@@ -58,10 +64,7 @@ class _ProductCounterScreenState extends State<ProductCounterScreen> {
       customerName: selectedCustomer!.fullName,
       productId: selectedProduct!.id,
       productName: selectedProduct!.name,
-
-      // Geçici değer. Sonraki adımda kampanyadan otomatik gelecek.
-      targetCount: 999999,
-
+      targetCount: targetCount,
       addedCount: addedCount,
     );
 
@@ -84,6 +87,7 @@ class _ProductCounterScreenState extends State<ProductCounterScreen> {
   @override
   void dispose() {
     addedCountController.dispose();
+    targetCountController.dispose();
     super.dispose();
   }
 
@@ -130,7 +134,9 @@ class _ProductCounterScreenState extends State<ProductCounterScreen> {
           const SizedBox(height: 24),
 
           StreamBuilder<List<Customer>>(
-            stream: CustomerService.watchCustomersByBusiness(widget.business.id),
+            stream: CustomerService.watchCustomersByBusiness(
+              widget.business.id,
+            ),
             builder: (context, snapshot) {
               final customers = snapshot.data ?? [];
 
@@ -139,7 +145,7 @@ class _ProductCounterScreenState extends State<ProductCounterScreen> {
               );
 
               return DropdownButtonFormField<String>(
-                value: hasSelectedCustomer ? selectedCustomerId : null,
+                initialValue: hasSelectedCustomer ? selectedCustomerId : null,
                 decoration: const InputDecoration(
                   labelText: 'Müşteri Seç',
                   prefixIcon: Icon(Icons.person),
@@ -157,8 +163,9 @@ class _ProductCounterScreenState extends State<ProductCounterScreen> {
 
                   setState(() {
                     selectedCustomerId = value;
-                    selectedCustomer =
-                        foundCustomer.isEmpty ? null : foundCustomer.first;
+                    selectedCustomer = foundCustomer.isEmpty
+                        ? null
+                        : foundCustomer.first;
                   });
                 },
               );
@@ -181,7 +188,7 @@ class _ProductCounterScreenState extends State<ProductCounterScreen> {
               );
 
               return DropdownButtonFormField<String>(
-                value: hasSelectedProduct ? selectedProductId : null,
+                initialValue: hasSelectedProduct ? selectedProductId : null,
                 decoration: const InputDecoration(
                   labelText: 'Ürün Seç',
                   prefixIcon: Icon(Icons.local_offer),
@@ -199,8 +206,9 @@ class _ProductCounterScreenState extends State<ProductCounterScreen> {
 
                   setState(() {
                     selectedProductId = value;
-                    selectedProduct =
-                        foundProduct.isEmpty ? null : foundProduct.first;
+                    selectedProduct = foundProduct.isEmpty
+                        ? null
+                        : foundProduct.first;
                   });
                 },
               );
@@ -217,6 +225,19 @@ class _ProductCounterScreenState extends State<ProductCounterScreen> {
               hintText: '1',
               helperText: 'Bu işlemde müşteri kaç adet aldı/içti?',
               prefixIcon: Icon(Icons.add),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          TextField(
+            controller: targetCountController,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Hedef Adet',
+              hintText: '5',
+              helperText: 'Örn: 5 kahve tamamlanınca ödül hakkı oluşur',
+              prefixIcon: Icon(Icons.flag),
             ),
           ),
 

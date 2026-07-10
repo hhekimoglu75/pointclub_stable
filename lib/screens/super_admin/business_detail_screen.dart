@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import '../../models/business.dart';
 import '../../services/business_service.dart';
+import 'business_logo_screen.dart';
+import '../business_admin/point_rules_screen.dart';
+import '../business_admin/campaigns_screen.dart';
+import '../business_admin/campaign_products_screen.dart';
+import '../business_admin/reward_catalog_screen.dart';
 
 class BusinessDetailScreen extends StatefulWidget {
   final Business business;
 
-  const BusinessDetailScreen({
-    super.key,
-    required this.business,
-  });
+  const BusinessDetailScreen({super.key, required this.business});
 
   @override
   State<BusinessDetailScreen> createState() => _BusinessDetailScreenState();
@@ -27,6 +29,7 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
   late TextEditingController contractAmountController;
   late TextEditingController contractNoteController;
 
+  late String selectedBusinessType;
   late String selectedCurrency;
   late String selectedContractStatus;
   late DateTime contractStartDate;
@@ -119,9 +122,7 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
         contractStartDate = selected;
 
         if (contractEndDate.isBefore(contractStartDate)) {
-          contractEndDate = contractStartDate.add(
-            const Duration(days: 365),
-          );
+          contractEndDate = contractStartDate.add(const Duration(days: 365));
         }
       });
     }
@@ -148,7 +149,9 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
 
     businessNameController = TextEditingController(text: widget.business.name);
     businessCodeController = TextEditingController(text: widget.business.code);
-    ownerNameController = TextEditingController(text: widget.business.ownerName);
+    ownerNameController = TextEditingController(
+      text: widget.business.ownerName,
+    );
 
     countryCodeController = TextEditingController(
       text: extractCountryCode(widget.business.phone),
@@ -177,6 +180,7 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
       text: widget.business.contractNote,
     );
 
+    selectedBusinessType = widget.business.businessType;
     selectedCurrency = widget.business.contractCurrency;
     selectedContractStatus = widget.business.contractStatus;
     contractStartDate = widget.business.contractStartDate;
@@ -198,9 +202,10 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
     final adminEmail = adminEmailController.text.trim();
     final adminPassword = adminPasswordController.text.trim();
 
-    final contractAmount = double.tryParse(
-      contractAmountController.text.trim().replaceAll(',', '.'),
-    );
+    final contractAmountText = contractAmountController.text.trim();
+    final contractAmount = contractAmountText.isEmpty
+        ? 0.0
+        : double.tryParse(contractAmountText.replaceAll(',', '.'));
 
     if (businessName.isEmpty ||
         businessCode.isEmpty ||
@@ -213,15 +218,15 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
         adminPassword.isEmpty ||
         contractAmount == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Lütfen tüm alanları doldurun')),
+        const SnackBar(content: Text('Lütfen zorunlu alanları doldurun')),
       );
       return;
     }
 
     if (!isValidPhone(phoneText)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Telefon 10 haneli olmalı')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Telefon 10 haneli olmalı')));
       return;
     }
 
@@ -245,6 +250,7 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
 
     final updatedBusiness = widget.business.copyWith(
       name: businessName,
+      businessType: selectedBusinessType,
       code: businessCode,
       ownerName: ownerName,
       phone: '+$countryCode $phoneText',
@@ -311,11 +317,51 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
 
+          AdminDetailCard(
+            icon: Icons.image,
+            title: 'İşletme Logosu',
+            subtitle: 'Logo yükle; işletme ve müşteri ekranlarında görünsün.',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => BusinessLogoScreen(business: widget.business),
+                ),
+              );
+            },
+          ),
+
+          const SizedBox(height: 16),
+
           const SizedBox(height: 20),
 
           TextField(
             controller: businessNameController,
             decoration: const InputDecoration(labelText: 'İşletme Adı'),
+          ),
+
+          const SizedBox(height: 16),
+
+          DropdownButtonFormField<String>(
+            initialValue: selectedBusinessType,
+            decoration: const InputDecoration(labelText: 'İşletme Türü'),
+            items: const [
+              DropdownMenuItem(value: 'restaurant', child: Text('Restoran')),
+              DropdownMenuItem(value: 'spa', child: Text('SPA')),
+              DropdownMenuItem(
+                value: 'beauty',
+                child: Text('Güzellik Merkezi'),
+              ),
+              DropdownMenuItem(value: 'hairdresser', child: Text('Kuaför')),
+              DropdownMenuItem(value: 'cafe', child: Text('Kafe')),
+              DropdownMenuItem(value: 'other', child: Text('Diğer')),
+            ],
+            onChanged: (value) {
+              if (value == null) return;
+              setState(() {
+                selectedBusinessType = value;
+              });
+            },
           ),
 
           const SizedBox(height: 16),
@@ -333,9 +379,7 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
                 );
               }
             },
-            decoration: const InputDecoration(
-              labelText: 'İşletme Kodu',
-            ),
+            decoration: const InputDecoration(labelText: 'İşletme Kodu'),
           ),
 
           const SizedBox(height: 16),
@@ -403,8 +447,76 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
 
           const SizedBox(height: 28),
 
+          const SizedBox(height: 28),
+
           const Text(
-            'Sözleşme Bilgileri',
+            'İşletme Tanımlamaları',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
+
+          const SizedBox(height: 12),
+
+          AdminDetailCard(
+            icon: Icons.settings,
+            title: 'Puan / TL Kazanım Ayarları',
+            subtitle: 'Bu işletmeye özel TL kazanım kurallarını tanımla.',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => PointRulesScreen(business: widget.business),
+                ),
+              );
+            },
+          ),
+
+          AdminDetailCard(
+            icon: Icons.card_giftcard,
+            title: 'Kampanyalar',
+            subtitle: 'Kampanyaları ana admin olarak tanımla ve yönet.',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CampaignsScreen(business: widget.business),
+                ),
+              );
+            },
+          ),
+
+          AdminDetailCard(
+            icon: Icons.local_offer,
+            title: 'Kampanyalı Ürün / Hizmet',
+            subtitle:
+                'Restoran, SPA veya diğer işletme türüne göre tanımlamalar.',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      CampaignProductsScreen(business: widget.business),
+                ),
+              );
+            },
+          ),
+
+          AdminDetailCard(
+            icon: Icons.redeem,
+            title: 'Ödül Kataloğu',
+            subtitle: 'Müşterilerin kullanabileceği hediyeleri tanımla.',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      RewardCatalogScreen(business: widget.business),
+                ),
+              );
+            },
+          ),
+
+          const Text(
+            'Sözleşme Bilgileri (İsteğe Bağlı)',
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
 
@@ -417,7 +529,7 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
                   controller: contractAmountController,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
-                    labelText: 'Sözleşme Tutarı',
+                    labelText: 'Sözleşme Tutarı (İsteğe Bağlı)',
                   ),
                 ),
               ),
@@ -425,7 +537,7 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
               SizedBox(
                 width: 110,
                 child: DropdownButtonFormField<String>(
-                  value: selectedCurrency,
+                  initialValue: selectedCurrency,
                   decoration: const InputDecoration(labelText: 'Para'),
                   items: const [
                     DropdownMenuItem(value: 'TRY', child: Text('TRY')),
@@ -447,7 +559,7 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
           const SizedBox(height: 16),
 
           DropdownButtonFormField<String>(
-            value: selectedContractStatus,
+            initialValue: selectedContractStatus,
             decoration: const InputDecoration(labelText: 'Sözleşme Durumu'),
             items: const [
               DropdownMenuItem(value: 'active', child: Text('Aktif')),
@@ -491,7 +603,9 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: daysLeft <= 30 ? Colors.orange.shade50 : Colors.green.shade50,
+              color: daysLeft <= 30
+                  ? Colors.orange.shade50
+                  : Colors.green.shade50,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: daysLeft <= 30 ? Colors.orange : Colors.green,
@@ -501,10 +615,12 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
               daysLeft < 0
                   ? 'Sözleşme süresi doldu.'
                   : daysLeft <= 30
-                      ? 'Uyarı: Sözleşmenin bitmesine $daysLeft gün kaldı.'
-                      : 'Sözleşme aktif. Bitmesine $daysLeft gün var.',
+                  ? 'Uyarı: Sözleşmenin bitmesine $daysLeft gün kaldı.'
+                  : 'Sözleşme aktif. Bitmesine $daysLeft gün var.',
               style: TextStyle(
-                color: daysLeft <= 30 ? Colors.orange.shade900 : Colors.green.shade900,
+                color: daysLeft <= 30
+                    ? Colors.orange.shade900
+                    : Colors.green.shade900,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -515,9 +631,7 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
           TextField(
             controller: contractNoteController,
             maxLines: 3,
-            decoration: const InputDecoration(
-              labelText: 'Sözleşme Notu',
-            ),
+            decoration: const InputDecoration(labelText: 'Sözleşme Notu'),
           ),
 
           const SizedBox(height: 28),
@@ -588,6 +702,39 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class AdminDetailCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const AdminDetailCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        onTap: onTap,
+        contentPadding: const EdgeInsets.all(16),
+        leading: CircleAvatar(
+          backgroundColor: Colors.deepPurple,
+          child: Icon(icon, color: Colors.white),
+        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.chevron_right),
       ),
     );
   }

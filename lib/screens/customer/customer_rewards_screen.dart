@@ -1,14 +1,22 @@
 import 'package:flutter/material.dart';
 
+import '../../models/business.dart';
 import '../../models/customer.dart';
 import '../../models/customer_reward.dart';
+import '../../models/point_transaction.dart';
+import '../../models/reward_item.dart';
+import '../../services/customer_service.dart';
 import '../../services/customer_reward_service.dart';
+import '../../services/point_transaction_service.dart';
+import '../../services/reward_item_service.dart';
 
 class CustomerRewardsScreen extends StatelessWidget {
+  final Business? business;
   final Customer customer;
 
   const CustomerRewardsScreen({
     super.key,
+    this.business,
     required this.customer,
   });
 
@@ -36,6 +44,116 @@ class CustomerRewardsScreen extends StatelessWidget {
     return Colors.deepPurple;
   }
 
+  String rewardTypeText(String type) {
+    switch (type) {
+      case 'product':
+        return 'Ürün';
+      case 'discount':
+        return 'İndirim';
+      case 'coupon':
+        return 'Kupon';
+      default:
+        return type;
+    }
+  }
+
+  Future<void> claimReward(
+    BuildContext context,
+    Business business,
+    RewardItem reward,
+  ) async {
+    if (!reward.isActive) return;
+
+    if (reward.trackStock && reward.stockQuantity <= 0) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Bu ödülün stoğu kalmadı')));
+      return;
+    }
+
+    if (customer.totalPoints < reward.requiredPoints) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Bu ödül için bakiyeniz yetersiz')),
+      );
+      return;
+    }
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Ödülü almak istiyor musunuz?'),
+        content: Text(
+          '${reward.name} ödülü için ${reward.requiredPoints} TL bakiyeniz kullanılacak.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Vazgeç'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Ödülü Al'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) return;
+
+    final updatedCustomer = customer.copyWith(
+      totalPoints: customer.totalPoints - reward.requiredPoints,
+    );
+
+    await CustomerService.updateCustomer(updatedCustomer, business.id);
+
+    await PointTransactionService.addTransaction(
+      PointTransaction(
+        id: 'PT-${DateTime.now().millisecondsSinceEpoch}',
+        businessId: business.id,
+        businessName: business.name,
+        customerId: customer.id,
+        customerName: customer.fullName,
+        customerPhone: customer.phone,
+        amountPaid: reward.requiredPoints.toDouble(),
+        pointPercent: 0,
+        earnedPoints: -reward.requiredPoints,
+        type: 'spend',
+        note: 'Ödül alımı: ${reward.name}',
+        createdAt: DateTime.now(),
+      ),
+    );
+
+    await CustomerRewardService.addReward(
+      CustomerReward(
+        id: 'CR-${DateTime.now().millisecondsSinceEpoch}',
+        businessId: business.id,
+        businessName: business.name,
+        customerId: customer.id,
+        customerName: customer.fullName,
+        rewardId: reward.id,
+        rewardName: reward.name,
+        rewardType: reward.rewardType,
+        quantity: 1,
+        isUsed: false,
+        sourceCampaignId: '',
+        sourceCampaignName: 'Ödül Kataloğu',
+        createdAt: DateTime.now(),
+      ),
+    );
+
+    if (reward.trackStock) {
+      await RewardItemService.updateReward(
+        reward.copyWith(stockQuantity: reward.stockQuantity - 1),
+      );
+    }
+
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${reward.name} ödülü hesabınıza eklendi')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -49,22 +167,18 @@ class CustomerRewardsScreen extends StatelessWidget {
         stream: CustomerRewardService.watchRewardsByCustomer(customer.id),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(
-              child: Text('Ödüller yüklenemedi'),
-            );
+            return const Center(child: Text('Ödüller yüklenemedi'));
           }
 
           if (!snapshot.hasData) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           final rewards = snapshot.data!;
-          final activeRewards =
-              rewards.where((reward) => !reward.isUsed).toList();
-          final usedRewards =
-              rewards.where((reward) => reward.isUsed).toList();
+          final activeRewards = rewards
+              .where((reward) => !reward.isUsed)
+              .toList();
+          final usedRewards = rewards.where((reward) => reward.isUsed).toList();
 
           return ListView(
             padding: const EdgeInsets.all(20),
@@ -103,12 +217,19 @@ class CustomerRewardsScreen extends StatelessWidget {
 
               const SizedBox(height: 22),
 
+              if (business != null) ...[
+                RewardCatalogSection(
+                  business: business!,
+                  customer: customer,
+                  rewardTypeText: rewardTypeText,
+                  onClaim: (reward) => claimReward(context, business!, reward),
+                ),
+                const SizedBox(height: 26),
+              ],
+
               const Text(
                 'Aktif Ödüller',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 12),
@@ -132,10 +253,7 @@ class CustomerRewardsScreen extends StatelessWidget {
 
               const Text(
                 'Kullanılmış Ödüller',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 12),
@@ -164,6 +282,99 @@ class CustomerRewardsScreen extends StatelessWidget {
   }
 }
 
+class RewardCatalogSection extends StatelessWidget {
+  final Business business;
+  final Customer customer;
+  final String Function(String type) rewardTypeText;
+  final ValueChanged<RewardItem> onClaim;
+
+  const RewardCatalogSection({
+    super.key,
+    required this.business,
+    required this.customer,
+    required this.rewardTypeText,
+    required this.onClaim,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<RewardItem>>(
+      stream: RewardItemService.watchRewardsByBusiness(business.id),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Card(
+            child: Padding(
+              padding: EdgeInsets.all(18),
+              child: Text('Ödül kataloğu yüklenemedi'),
+            ),
+          );
+        }
+
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final rewards = snapshot.data!
+            .where((reward) => reward.isActive)
+            .where((reward) => !reward.trackStock || reward.stockQuantity > 0)
+            .toList();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Ödül Kataloğu',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Bakiyeniz: ${customer.totalPoints} TL',
+              style: const TextStyle(color: Colors.black54),
+            ),
+            const SizedBox(height: 12),
+            if (rewards.isEmpty)
+              const Text(
+                'Bu işletmede alınabilir ödül yok.',
+                style: TextStyle(color: Colors.black54),
+              )
+            else
+              ...rewards.map((reward) {
+                final canClaim = customer.totalPoints >= reward.requiredPoints;
+
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 14),
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.all(18),
+                    leading: CircleAvatar(
+                      backgroundColor: canClaim
+                          ? Colors.deepPurple
+                          : Colors.grey,
+                      child: const Icon(Icons.redeem, color: Colors.white),
+                    ),
+                    title: Text(
+                      reward.name,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: Text(
+                      '${reward.description.isEmpty ? "-" : reward.description}\n'
+                      'Tür: ${rewardTypeText(reward.rewardType)}\n'
+                      'Gerekli Bakiye: ${reward.requiredPoints} TL'
+                      '${reward.trackStock ? "\nStok: ${reward.stockQuantity}" : ""}',
+                    ),
+                    trailing: ElevatedButton(
+                      onPressed: canClaim ? () => onClaim(reward) : null,
+                      child: const Text('Al'),
+                    ),
+                  ),
+                );
+              }),
+          ],
+        );
+      },
+    );
+  }
+}
+
 class RewardCard extends StatelessWidget {
   final CustomerReward reward;
   final String iconText;
@@ -186,10 +397,7 @@ class RewardCard extends StatelessWidget {
         contentPadding: const EdgeInsets.all(18),
         leading: CircleAvatar(
           backgroundColor: color,
-          child: Text(
-            iconText,
-            style: const TextStyle(fontSize: 20),
-          ),
+          child: Text(iconText, style: const TextStyle(fontSize: 20)),
         ),
         title: Text(
           '${reward.rewardName} x${reward.quantity}',

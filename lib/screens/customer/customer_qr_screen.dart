@@ -22,12 +22,7 @@ class CustomerQrScreen extends StatelessWidget {
       'type': 'customer_card',
       'businessId': business.id,
       'businessCode': business.code,
-      'businessName': business.name,
       'customerId': customer.id,
-      'authId': customer.authId,
-      'customerName': customer.fullName,
-      'phone': customer.phone,
-      'email': customer.email,
     });
 
     return Scaffold(
@@ -46,7 +41,7 @@ class CustomerQrScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(30),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
+                  color: Colors.black.withValues(alpha: 0.08),
                   blurRadius: 24,
                   offset: const Offset(0, 12),
                 ),
@@ -55,11 +50,7 @@ class CustomerQrScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.qr_code_2,
-                  size: 80,
-                  color: Colors.deepPurple,
-                ),
+                const Icon(Icons.qr_code_2, size: 80, color: Colors.deepPurple),
 
                 const SizedBox(height: 20),
 
@@ -93,20 +84,13 @@ class CustomerQrScreen extends StatelessWidget {
 
                 const SizedBox(height: 30),
 
-                QrImageView(
-                  data: qrData,
-                  version: QrVersions.auto,
-                  size: 250,
-                ),
+                QrImageView(data: qrData, version: QrVersions.auto, size: 250),
 
                 const SizedBox(height: 24),
 
                 const Text(
                   'Kasada bu QR kodu gösterin',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.black54,
-                  ),
+                  style: TextStyle(fontSize: 16, color: Colors.black54),
                 ),
 
                 const SizedBox(height: 12),
@@ -122,10 +106,7 @@ class CustomerQrScreen extends StatelessWidget {
                 Text(
                   'Müşteri No: ${customer.id}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.black38,
-                    fontSize: 12,
-                  ),
+                  style: const TextStyle(color: Colors.black38, fontSize: 12),
                 ),
               ],
             ),

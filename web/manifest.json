@@ -1,11 +1,11 @@
 {
-    "name": "pointclub_stable",
-    "short_name": "pointclub_stable",
+    "name": "PointClub",
+    "short_name": "PointClub",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F8F5FF",
+    "theme_color": "#673AB7",
+    "description": "PointClub sadakat ve ödül platformu.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

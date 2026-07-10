@@ -1,6 +1,7 @@
 class Business {
   final String id;
   final String name;
+  final String businessType;
   final String code;
   final String logoUrl;
   final String address;
@@ -9,6 +10,7 @@ class Business {
 
   final String ownerName;
   final String adminEmail;
+  final String adminUsername;
   final String adminPassword;
 
   /// İşletmenin kendi panelinde kullanacağı puan oranı.
@@ -30,6 +32,7 @@ class Business {
   const Business({
     required this.id,
     required this.name,
+    required this.businessType,
     required this.code,
     required this.logoUrl,
     required this.address,
@@ -37,6 +40,7 @@ class Business {
     required this.email,
     required this.ownerName,
     required this.adminEmail,
+    required this.adminUsername,
     required this.adminPassword,
     required this.pointRate,
     required this.welcomeBonus,
@@ -53,6 +57,7 @@ class Business {
   Business copyWith({
     String? id,
     String? name,
+    String? businessType,
     String? code,
     String? logoUrl,
     String? address,
@@ -60,6 +65,7 @@ class Business {
     String? email,
     String? ownerName,
     String? adminEmail,
+    String? adminUsername,
     String? adminPassword,
     double? pointRate,
     int? welcomeBonus,
@@ -75,6 +81,7 @@ class Business {
     return Business(
       id: id ?? this.id,
       name: name ?? this.name,
+      businessType: businessType ?? this.businessType,
       code: code ?? this.code,
       logoUrl: logoUrl ?? this.logoUrl,
       address: address ?? this.address,
@@ -82,6 +89,7 @@ class Business {
       email: email ?? this.email,
       ownerName: ownerName ?? this.ownerName,
       adminEmail: adminEmail ?? this.adminEmail,
+      adminUsername: adminUsername ?? this.adminUsername,
       adminPassword: adminPassword ?? this.adminPassword,
       pointRate: pointRate ?? this.pointRate,
       welcomeBonus: welcomeBonus ?? this.welcomeBonus,
@@ -100,6 +108,7 @@ class Business {
     return {
       'id': id,
       'name': name,
+      'businessType': businessType,
       'code': code,
       'logoUrl': logoUrl,
       'address': address,
@@ -107,6 +116,7 @@ class Business {
       'email': email,
       'ownerName': ownerName,
       'adminEmail': adminEmail,
+      'adminUsername': adminUsername,
       'adminPassword': adminPassword,
       'pointRate': pointRate,
       'welcomeBonus': welcomeBonus,
@@ -125,6 +135,7 @@ class Business {
     return Business(
       id: json['id'] ?? '',
       name: json['name'] ?? '',
+      businessType: json['businessType'] ?? 'restaurant',
       code: json['code'] ?? '',
       logoUrl: json['logoUrl'] ?? '',
       address: json['address'] ?? '',
@@ -132,19 +143,17 @@ class Business {
       email: json['email'] ?? '',
       ownerName: json['ownerName'] ?? '',
       adminEmail: json['adminEmail'] ?? '',
+      adminUsername: json['adminUsername'] ?? json['adminEmail'] ?? '',
       adminPassword: json['adminPassword'] ?? '',
       pointRate: (json['pointRate'] ?? 1).toDouble(),
       welcomeBonus: json['welcomeBonus'] ?? 100,
       birthdayBonus: json['birthdayBonus'] ?? 250,
       contractAmount: (json['contractAmount'] ?? 0).toDouble(),
       contractCurrency: json['contractCurrency'] ?? 'TRY',
-      contractStartDate: DateTime.tryParse(
-            json['contractStartDate'] ?? '',
-          ) ??
-          DateTime.now(),
-      contractEndDate: DateTime.tryParse(
-            json['contractEndDate'] ?? '',
-          ) ??
+      contractStartDate:
+          DateTime.tryParse(json['contractStartDate'] ?? '') ?? DateTime.now(),
+      contractEndDate:
+          DateTime.tryParse(json['contractEndDate'] ?? '') ??
           DateTime.now().add(const Duration(days: 365)),
       contractStatus: json['contractStatus'] ?? 'active',
       contractNote: json['contractNote'] ?? '',

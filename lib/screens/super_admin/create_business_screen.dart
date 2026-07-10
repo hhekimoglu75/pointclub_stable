@@ -20,6 +20,7 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
   final emailController = TextEditingController();
   final addressController = TextEditingController();
 
+  final adminUsernameController = TextEditingController();
   final adminEmailController = TextEditingController();
   final adminPasswordController = TextEditingController();
   final adminPasswordAgainController = TextEditingController();
@@ -27,6 +28,7 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
   final contractAmountController = TextEditingController();
   final contractNoteController = TextEditingController();
 
+  String selectedBusinessType = 'restaurant';
   String selectedCurrency = 'TRY';
   String selectedContractStatus = 'active';
 
@@ -81,9 +83,7 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
         contractStartDate = selected;
 
         if (contractEndDate.isBefore(contractStartDate)) {
-          contractEndDate = contractStartDate.add(
-            const Duration(days: 365),
-          );
+          contractEndDate = contractStartDate.add(const Duration(days: 365));
         }
       });
     }
@@ -110,52 +110,45 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
     final ownerName = ownerNameController.text.trim();
 
     final phoneText = phoneController.text.trim();
-    final phone = '+${countryCodeController.text.trim()} $phoneText';
+    final phone = phoneText.isEmpty
+        ? ''
+        : '+${countryCodeController.text.trim()} $phoneText';
 
     final email = emailController.text.trim();
     final address = addressController.text.trim();
 
-    final adminEmail = adminEmailController.text.trim();
+    final adminUsername = adminUsernameController.text.trim();
     final adminPassword = adminPasswordController.text.trim();
     final adminPasswordAgain = adminPasswordAgainController.text.trim();
 
-    final contractAmount = double.tryParse(
-      contractAmountController.text.trim().replaceAll(',', '.'),
-    );
+    final contractAmountText = contractAmountController.text.trim();
+    final contractAmount = contractAmountText.isEmpty
+        ? 0.0
+        : double.tryParse(contractAmountText.replaceAll(',', '.'));
 
     if (businessName.isEmpty ||
         businessCode.isEmpty ||
         ownerName.isEmpty ||
-        phoneText.isEmpty ||
-        email.isEmpty ||
         address.isEmpty ||
-        adminEmail.isEmpty ||
+        adminUsername.isEmpty ||
         adminPassword.isEmpty ||
-        adminPasswordAgain.isEmpty ||
-        contractAmount == null) {
+        adminPasswordAgain.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Lütfen tüm alanları doldurun')),
+        const SnackBar(content: Text('Lütfen zorunlu alanları doldurun')),
       );
       return;
     }
 
-    if (!isValidPhone(phoneText)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Telefon 10 haneli olmalı')),
-      );
+    if (phoneText.isNotEmpty && !isValidPhone(phoneText)) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Telefon 10 haneli olmalı')));
       return;
     }
 
-    if (!isValidEmail(email)) {
+    if (email.isNotEmpty && !isValidEmail(email)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('İşletme e-posta adresi geçersiz')),
-      );
-      return;
-    }
-
-    if (!isValidEmail(adminEmail)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Admin e-posta adresi geçersiz')),
       );
       return;
     }
@@ -167,65 +160,82 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
       return;
     }
 
+    if (contractAmount == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Sözleşme tutarı geçersiz')));
+      return;
+    }
+
     setState(() {
       isSaving = true;
     });
 
-    final existingBusiness = await BusinessService.findByCode(businessCode);
+    try {
+      final existingBusiness = await BusinessService.findByCode(businessCode);
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    if (existingBusiness != null) {
+      if (existingBusiness != null) {
+        setState(() {
+          isSaving = false;
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Bu işletme kodu zaten kullanılıyor')),
+        );
+        return;
+      }
+
+      final business = Business(
+        id: 'BUS-${DateTime.now().millisecondsSinceEpoch}',
+        name: businessName,
+        businessType: selectedBusinessType,
+        code: businessCode,
+        logoUrl: '',
+        address: address,
+        phone: phone,
+        email: email,
+        ownerName: ownerName,
+        adminEmail: email,
+        adminUsername: adminUsername,
+        adminPassword: adminPassword,
+        pointRate: 1.0,
+        welcomeBonus: 100,
+        birthdayBonus: 250,
+        contractAmount: contractAmount,
+        contractCurrency: selectedCurrency,
+        contractStartDate: contractStartDate,
+        contractEndDate: contractEndDate,
+        contractStatus: selectedContractStatus,
+        contractNote: contractNoteController.text.trim(),
+        isActive: isActive,
+      );
+
+      await BusinessService.addBusiness(business);
+
+      if (!mounted) return;
+
       setState(() {
         isSaving = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bu işletme kodu zaten kullanılıyor')),
-      );
-      return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('$businessName kaydedildi')));
+
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        isSaving = false;
+      });
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('İşletme kaydedilemedi: $e')));
     }
-
-    final business = Business(
-      id: 'BUS-${DateTime.now().millisecondsSinceEpoch}',
-      name: businessName,
-      code: businessCode,
-      logoUrl: '',
-      address: address,
-      phone: phone,
-      email: email,
-      ownerName: ownerName,
-      adminEmail: adminEmail,
-      adminPassword: adminPassword,
-
-      // Puan işi işletme panelinde yönetilecek.
-      pointRate: 1.0,
-      welcomeBonus: 100,
-      birthdayBonus: 250,
-
-      contractAmount: contractAmount,
-      contractCurrency: selectedCurrency,
-      contractStartDate: contractStartDate,
-      contractEndDate: contractEndDate,
-      contractStatus: selectedContractStatus,
-      contractNote: contractNoteController.text.trim(),
-
-      isActive: isActive,
-    );
-
-    await BusinessService.addBusiness(business);
-
-    if (!mounted) return;
-
-    setState(() {
-      isSaving = false;
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$businessName Firebase’e kaydedildi')),
-    );
-
-    Navigator.pop(context);
   }
 
   @override
@@ -237,6 +247,7 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
     phoneController.dispose();
     emailController.dispose();
     addressController.dispose();
+    adminUsernameController.dispose();
     adminEmailController.dispose();
     adminPasswordController.dispose();
     adminPasswordAgainController.dispose();
@@ -267,6 +278,30 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
           TextField(
             controller: businessNameController,
             decoration: const InputDecoration(labelText: 'İşletme Adı'),
+          ),
+
+          const SizedBox(height: 16),
+
+          DropdownButtonFormField<String>(
+            initialValue: selectedBusinessType,
+            decoration: const InputDecoration(labelText: 'İşletme Türü'),
+            items: const [
+              DropdownMenuItem(value: 'restaurant', child: Text('Restoran')),
+              DropdownMenuItem(value: 'spa', child: Text('SPA')),
+              DropdownMenuItem(
+                value: 'beauty',
+                child: Text('Güzellik Merkezi'),
+              ),
+              DropdownMenuItem(value: 'hairdresser', child: Text('Kuaför')),
+              DropdownMenuItem(value: 'cafe', child: Text('Kafe')),
+              DropdownMenuItem(value: 'other', child: Text('Diğer')),
+            ],
+            onChanged: (value) {
+              if (value == null) return;
+              setState(() {
+                selectedBusinessType = value;
+              });
+            },
           ),
 
           const SizedBox(height: 16),
@@ -330,9 +365,9 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                     );
                   },
                   decoration: const InputDecoration(
-                    labelText: 'Telefon',
+                    labelText: 'Telefon (İsteğe Bağlı)',
                     hintText: '5** *** ** **',
-                    helperText: '10 hane, başında 0 olmadan',
+                    helperText: 'İsteğe bağlı, 10 hane, başında 0 olmadan',
                   ),
                 ),
               ),
@@ -344,7 +379,9 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
           TextField(
             controller: emailController,
             keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(labelText: 'İşletme E-posta'),
+            decoration: const InputDecoration(
+              labelText: 'İşletme E-posta (İsteğe Bağlı)',
+            ),
           ),
 
           const SizedBox(height: 16),
@@ -358,7 +395,7 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
           const SizedBox(height: 28),
 
           const Text(
-            'Sözleşme Bilgileri',
+            'Sözleşme Bilgileri (İsteğe Bağlı)',
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
 
@@ -371,8 +408,8 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                   controller: contractAmountController,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
-                    labelText: 'Sözleşme Tutarı',
-                    hintText: 'Örn: 25000',
+                    labelText: 'Sözleşme Tutarı (İsteğe Bağlı)',
+                    hintText: 'Boş bırakılabilir',
                   ),
                 ),
               ),
@@ -380,7 +417,7 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
               SizedBox(
                 width: 110,
                 child: DropdownButtonFormField<String>(
-                  value: selectedCurrency,
+                  initialValue: selectedCurrency,
                   decoration: const InputDecoration(labelText: 'Para'),
                   items: const [
                     DropdownMenuItem(value: 'TRY', child: Text('TRY')),
@@ -402,7 +439,7 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
           const SizedBox(height: 16),
 
           DropdownButtonFormField<String>(
-            value: selectedContractStatus,
+            initialValue: selectedContractStatus,
             decoration: const InputDecoration(labelText: 'Sözleşme Durumu'),
             items: const [
               DropdownMenuItem(value: 'active', child: Text('Aktif')),
@@ -462,9 +499,11 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
           const SizedBox(height: 16),
 
           TextField(
-            controller: adminEmailController,
-            keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(labelText: 'Admin E-posta'),
+            controller: adminUsernameController,
+            decoration: const InputDecoration(
+              labelText: 'Kullanıcı Adı',
+              hintText: 'Örn: salute veya lotusspa',
+            ),
           ),
 
           const SizedBox(height: 16),

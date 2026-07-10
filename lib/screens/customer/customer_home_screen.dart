@@ -26,18 +26,12 @@ class CustomerHomeScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          Text(
-            'Hoş Geldiniz',
-            style: TextStyle(color: Colors.grey.shade700),
-          ),
+          Text('Hoş Geldiniz', style: TextStyle(color: Colors.grey.shade700)),
           const SizedBox(height: 8),
 
           Text(
             'Sn. ${customer.fullName}',
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 24),
@@ -54,12 +48,12 @@ class CustomerHomeScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Toplam Puan',
+                  'Toplam TL',
                   style: TextStyle(color: Colors.white70),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${customer.totalPoints}',
+                  '${customer.totalPoints} TL',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 46,
@@ -68,7 +62,7 @@ class CustomerHomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Puanlarınızı restoranda indirim veya ödül için kullanabilirsiniz.',
+                  'TL bakiyenizi restoranda indirim veya ödül için kullanabilirsiniz.',
                   style: TextStyle(color: Colors.white70),
                 ),
               ],
@@ -85,21 +79,20 @@ class CustomerHomeScreen extends StatelessWidget {
             ),
           ),
 
-
-
           Card(
             child: ListTile(
               leading: const Icon(Icons.stars, color: Colors.deepPurple),
-              title: const Text('Puan Hareketlerim'),
-              subtitle: const Text('Kazandığınız ve kullandığınız puanları görün'),
+              title: const Text('TL Hareketlerim'),
+              subtitle: const Text(
+                'Kazandığınız ve kullandığınız TL bakiyeyi görün',
+              ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => CustomerPointTransactionsScreen(
-                      customer: customer,
-                    ),
+                    builder: (context) =>
+                        CustomerPointTransactionsScreen(customer: customer),
                   ),
                 );
               },
@@ -116,15 +109,13 @@ class CustomerHomeScreen extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => CustomerCampaignsScreen(
-                      business: business,
-                    ),
+                    builder: (context) =>
+                        CustomerCampaignsScreen(business: business),
                   ),
                 );
               },
             ),
           ),
-
         ],
       ),
     );

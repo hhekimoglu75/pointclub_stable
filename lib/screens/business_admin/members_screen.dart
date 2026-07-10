@@ -1,14 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../../models/business.dart';
+import '../../models/customer.dart';
+import 'member_detail_screen.dart';
 
 class MembersScreen extends StatelessWidget {
   final Business business;
 
-  const MembersScreen({
-    super.key,
-    required this.business,
-  });
+  const MembersScreen({super.key, required this.business});
 
   @override
   Widget build(BuildContext context) {
@@ -26,9 +25,7 @@ class MembersScreen extends StatelessWidget {
             .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(
-              child: Text('Üyeler yüklenirken hata oluştu'),
-            );
+            return const Center(child: Text('Üyeler yüklenirken hata oluştu'));
           }
 
           if (!snapshot.hasData) {
@@ -56,11 +53,23 @@ class MembersScreen extends StatelessWidget {
               final phone = data['phone'] ?? '-';
               final email = data['email'] ?? '-';
               final points = data['totalPoints'] ?? 0;
+              final customer = Customer.fromJson(data);
 
               return Card(
                 margin: const EdgeInsets.only(bottom: 14),
                 child: ListTile(
                   contentPadding: const EdgeInsets.all(18),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => MemberDetailScreen(
+                          business: business,
+                          customer: customer,
+                        ),
+                      ),
+                    );
+                  },
                   leading: CircleAvatar(
                     backgroundColor: Colors.deepPurple,
                     child: Text(
@@ -74,19 +83,18 @@ class MembersScreen extends StatelessWidget {
                     fullName,
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  subtitle: Text(
-                    'Telefon: $phone\nE-posta: $email',
-                  ),
+                  subtitle: Text('Telefon: $phone\nE-posta: $email'),
                   trailing: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const Icon(Icons.stars, color: Colors.amber),
                       Text(
-                        '$points',
+                        '$points TL',
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
+                  isThreeLine: true,
                 ),
               );
             },

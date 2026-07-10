@@ -4,6 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/business.dart';
 import '../../models/customer.dart';
+import '../../services/customer_service.dart';
+import '../legal/legal_document_screen.dart';
 import 'customer_change_password_screen.dart';
 
 class CustomerProfileScreen extends StatelessWidget {
@@ -26,6 +28,78 @@ class CustomerProfileScreen extends StatelessWidget {
     if (!context.mounted) return;
 
     Navigator.pop(context);
+  }
+
+  Future<void> deleteAccount(BuildContext context) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Hesabınızı silmek istiyor musunuz?'),
+        content: const Text(
+          'Bu işlem müşteri üyeliğinizi ve bu cihazdaki oturumunuzu kaldırır. İşlem geri alınamaz.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Vazgeç'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text(
+              'Hesabımı Sil',
+              style: TextStyle(color: Colors.red),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) return;
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final authUser = FirebaseAuth.instance.currentUser;
+
+      await CustomerService.deleteCustomer(customer.id);
+
+      if (authUser != null) {
+        await authUser.delete();
+      }
+
+      await prefs.remove('customer_email');
+      await prefs.remove('customer_business_id');
+
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Hesabınız silindi')));
+
+      Navigator.popUntil(context, (route) => route.isFirst);
+    } on FirebaseAuthException catch (e) {
+      if (!context.mounted) return;
+
+      final message = e.code == 'requires-recent-login'
+          ? 'Güvenlik için tekrar giriş yapıp hesap silme işlemini yeniden deneyin.'
+          : 'Hesap silinemedi: ${e.message ?? e.code}';
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    } catch (e) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Hesap silinemedi: $e')));
+    }
+  }
+
+  void openLegalDocument(BuildContext context, LegalDocumentType type) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => LegalDocumentScreen(type: type)),
+    );
   }
 
   @override
@@ -105,10 +179,40 @@ class CustomerProfileScreen extends StatelessWidget {
 
           Card(
             child: ListTile(
+              leading: const Icon(Icons.privacy_tip, color: Colors.deepPurple),
+              title: const Text('Gizlilik Politikası'),
+              subtitle: const Text('Verilerinizin nasıl işlendiğini görün'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () =>
+                  openLegalDocument(context, LegalDocumentType.privacy),
+            ),
+          ),
+
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.description, color: Colors.deepPurple),
+              title: const Text('Kullanım Şartları'),
+              subtitle: const Text('PointClub kullanım koşullarını okuyun'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => openLegalDocument(context, LegalDocumentType.terms),
+            ),
+          ),
+
+          Card(
+            child: ListTile(
               leading: const Icon(Icons.logout, color: Colors.red),
               title: const Text('Çıkış Yap'),
               subtitle: const Text('Bu cihazdaki kayıtlı girişi kapat'),
               onTap: () => logout(context),
+            ),
+          ),
+
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.delete_forever, color: Colors.red),
+              title: const Text('Hesabımı Sil'),
+              subtitle: const Text('Müşteri hesabınızı kalıcı olarak kapatın'),
+              onTap: () => deleteAccount(context),
             ),
           ),
         ],

@@ -3,9 +3,9 @@ import 'package:firebase_core/firebase_core.dart';
 
 import 'firebase_options.dart';
 
-import 'screens/super_admin/super_admin_dashboard_screen.dart';
-import 'screens/business_admin/business_select_screen.dart';
-import 'screens/customer/customer_qr_test_screen.dart';
+import 'screens/super_admin/super_admin_login_screen.dart';
+import 'screens/business_admin/staff_login_screen.dart';
+import 'screens/customer/customer_join_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,18 +17,17 @@ Future<void> main() async {
 
     runApp(const PointClubApp());
   } catch (e, stack) {
-    runApp(PointClubErrorApp(error: e.toString(), stack: stack.toString()));
+    debugPrint('PointClub startup error: $e\n$stack');
+    runApp(PointClubErrorApp(error: e.toString()));
   }
 }
 
 class PointClubErrorApp extends StatelessWidget {
   final String error;
-  final String stack;
 
   const PointClubErrorApp({
     super.key,
     required this.error,
-    required this.stack,
   });
 
   @override
@@ -44,9 +43,19 @@ class PointClubErrorApp extends StatelessWidget {
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
-          child: Text(
-            'Uygulama açılırken hata verdi:\n\n$error\n\n$stack',
-            style: const TextStyle(fontSize: 15),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Uygulama açılırken bir hata oluştu. Lütfen uygulamayı yeniden başlatın.',
+                style: TextStyle(fontSize: 16),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Teknik detay: $error',
+                style: const TextStyle(fontSize: 13, color: Colors.black54),
+              ),
+            ],
           ),
         ),
       ),
@@ -67,18 +76,23 @@ class PointClubApp extends StatelessWidget {
         colorSchemeSeed: Colors.deepPurple,
         scaffoldBackgroundColor: const Color(0xFFF8F5FF),
       ),
-      home: const EntrySelectionScreen(),
+      home: const CustomerJoinScreen(),
     );
   }
 }
 
-class EntrySelectionScreen extends StatelessWidget {
-  const EntrySelectionScreen({super.key});
+class StaffAdminEntryScreen extends StatelessWidget {
+  const StaffAdminEntryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F5FF),
+      appBar: AppBar(
+        title: const Text('Personel / Yönetici'),
+        backgroundColor: Colors.deepPurple,
+        foregroundColor: Colors.white,
+      ),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(30),
@@ -90,7 +104,7 @@ class EntrySelectionScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(30),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
+                  color: Colors.black.withValues(alpha: 0.08),
                   blurRadius: 24,
                   offset: const Offset(0, 12),
                 ),
@@ -98,56 +112,23 @@ class EntrySelectionScreen extends StatelessWidget {
             ),
             child: Column(
               children: [
-                const Icon(
-                  Icons.hub,
-                  size: 90,
-                  color: Colors.deepPurple,
-                ),
-
+                const Icon(Icons.admin_panel_settings,
+                    size: 72, color: Colors.deepPurple),
                 const SizedBox(height: 20),
-
                 const Text(
-                  'PointClub',
-                  style: TextStyle(
-                    fontSize: 34,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  'Yetkili Girişi',
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
                 ),
-
                 const SizedBox(height: 8),
-
                 const Text(
-                  'Geliştirme Modu',
-                  style: TextStyle(
-                    color: Colors.black54,
-                  ),
+                  'İşletme personeli veya platform yöneticisi hesabınızla giriş yapın.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.black54),
                 ),
-
                 const SizedBox(height: 30),
-
                 SizedBox(
                   width: double.infinity,
-                  height: 60,
-                  child: ElevatedButton.icon(
-                    icon: const Icon(Icons.admin_panel_settings),
-                    label: const Text('Ana Admin'),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              const SuperAdminDashboardScreen(),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                SizedBox(
-                  width: double.infinity,
-                  height: 60,
+                  height: 56,
                   child: ElevatedButton.icon(
                     icon: const Icon(Icons.store),
                     label: const Text('İşletme Paneli'),
@@ -155,41 +136,27 @@ class EntrySelectionScreen extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) =>
-                              const BusinessSelectScreen(),
+                          builder: (context) => const StaffLoginScreen(),
                         ),
                       );
                     },
                   ),
                 ),
-
-                const SizedBox(height: 16),
-
+                const SizedBox(height: 14),
                 SizedBox(
                   width: double.infinity,
-                  height: 60,
-                  child: ElevatedButton.icon(
-                    icon: const Icon(Icons.person),
-                    label: const Text('Müşteri Uygulaması'),
+                  height: 56,
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.admin_panel_settings),
+                    label: const Text('Ana Admin Paneli'),
                     onPressed: () {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) =>
-                              const CustomerQrTestScreen(),
+                          builder: (context) => const SuperAdminLoginScreen(),
                         ),
                       );
                     },
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                const Text(
-                  'Admin, İşletme ve Müşteri uygulamaları geliştirme modunda test edilmektedir.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.black45,
                   ),
                 ),
               ],

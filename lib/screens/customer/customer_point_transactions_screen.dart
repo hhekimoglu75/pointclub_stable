@@ -7,10 +7,7 @@ import '../../services/point_transaction_service.dart';
 class CustomerPointTransactionsScreen extends StatelessWidget {
   final Customer customer;
 
-  const CustomerPointTransactionsScreen({
-    super.key,
-    required this.customer,
-  });
+  const CustomerPointTransactionsScreen({super.key, required this.customer});
 
   String formatDate(DateTime date) {
     return '${date.day.toString().padLeft(2, '0')}.'
@@ -23,11 +20,11 @@ class CustomerPointTransactionsScreen extends StatelessWidget {
   String typeText(String type) {
     switch (type) {
       case 'spend':
-        return 'Puan Kullanımı';
+        return 'TL Kullanımı';
       case 'bonus':
-        return 'Bonus Puan';
+        return 'Bonus TL';
       default:
-        return 'Puan Kazanımı';
+        return 'TL Kazanımı';
     }
   }
 
@@ -55,10 +52,10 @@ class CustomerPointTransactionsScreen extends StatelessWidget {
 
   String pointText(PointTransaction transaction) {
     if (transaction.type == 'spend') {
-      return '-${transaction.earnedPoints.abs()}';
+      return '-${transaction.earnedPoints.abs()} TL';
     }
 
-    return '+${transaction.earnedPoints.abs()}';
+    return '+${transaction.earnedPoints.abs()} TL';
   }
 
   @override
@@ -66,7 +63,7 @@ class CustomerPointTransactionsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F5FF),
       appBar: AppBar(
-        title: const Text('Puan Hareketlerim'),
+        title: const Text('TL Hareketlerim'),
         backgroundColor: Colors.deepPurple,
         foregroundColor: Colors.white,
       ),
@@ -74,7 +71,7 @@ class CustomerPointTransactionsScreen extends StatelessWidget {
         stream: PointTransactionService.watchByCustomer(customer.id),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(child: Text('Puan hareketleri yüklenemedi'));
+            return const Center(child: Text('TL hareketleri yüklenemedi'));
           }
 
           if (!snapshot.hasData) {
@@ -98,7 +95,7 @@ class CustomerPointTransactionsScreen extends StatelessWidget {
                     const Icon(Icons.stars, color: Colors.white, size: 42),
                     const SizedBox(height: 14),
                     const Text(
-                      'Puan Hareketlerim',
+                      'TL Hareketlerim',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 25,
@@ -107,7 +104,7 @@ class CustomerPointTransactionsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Toplam Puan: ${customer.totalPoints}',
+                      'Toplam TL: ${customer.totalPoints} TL',
                       style: const TextStyle(color: Colors.white70),
                     ),
                   ],
@@ -121,48 +118,46 @@ class CustomerPointTransactionsScreen extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.all(20),
                     child: Text(
-                      'Henüz puan hareketiniz yok.',
+                      'Henüz TL hareketiniz yok.',
                       style: TextStyle(fontSize: 16, color: Colors.black54),
                     ),
                   ),
                 )
               else
-                ...transactions.map(
-                  (transaction) {
-                    final color = typeColor(transaction.type);
+                ...transactions.map((transaction) {
+                  final color = typeColor(transaction.type);
 
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 14),
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.all(18),
-                        leading: CircleAvatar(
-                          backgroundColor: color,
-                          child: Icon(
-                            typeIcon(transaction.type),
-                            color: Colors.white,
-                          ),
-                        ),
-                        title: Text(
-                          typeText(transaction.type),
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Text(
-                          '${transaction.businessName}\n'
-                          '${transaction.note.isEmpty ? "-" : transaction.note}\n'
-                          '${formatDate(transaction.createdAt)}',
-                        ),
-                        trailing: Text(
-                          pointText(transaction),
-                          style: TextStyle(
-                            color: color,
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                          ),
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 14),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.all(18),
+                      leading: CircleAvatar(
+                        backgroundColor: color,
+                        child: Icon(
+                          typeIcon(transaction.type),
+                          color: Colors.white,
                         ),
                       ),
-                    );
-                  },
-                ),
+                      title: Text(
+                        typeText(transaction.type),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Text(
+                        '${transaction.businessName}\n'
+                        '${transaction.note.isEmpty ? "-" : transaction.note}\n'
+                        '${formatDate(transaction.createdAt)}',
+                      ),
+                      trailing: Text(
+                        pointText(transaction),
+                        style: TextStyle(
+                          color: color,
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  );
+                }),
             ],
           );
         },

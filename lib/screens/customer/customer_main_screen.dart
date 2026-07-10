@@ -43,11 +43,10 @@ class _CustomerMainScreenState extends State<CustomerMainScreen> {
             customer: currentCustomer,
           ),
           CustomerRewardsScreen(
+            business: widget.business,
             customer: currentCustomer,
           ),
-          CustomerProductCountersScreen(
-            customer: currentCustomer,
-          ),
+          CustomerProductCountersScreen(customer: currentCustomer),
           CustomerProfileScreen(
             business: widget.business,
             customer: currentCustomer,

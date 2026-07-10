@@ -1,28 +1,194 @@
 import 'package:flutter/material.dart';
 import '../../models/business.dart';
+import '../../models/staff_user.dart';
 
 import 'qr_transaction_screen.dart';
 import 'members_screen.dart';
 import 'business_qr_screen.dart';
-import 'point_rules_screen.dart';
 import 'point_transactions_screen.dart';
+import 'staff_management_screen.dart';
+import 'point_rules_screen.dart';
+import 'campaigns_screen.dart';
 import 'campaign_products_screen.dart';
+import 'reward_catalog_screen.dart';
 import 'product_counter_screen.dart';
 import 'customer_product_counters_screen.dart';
-import 'reward_catalog_screen.dart';
-import 'campaigns_screen.dart';
+import 'balance_spend_screen.dart';
+import 'reward_redemption_screen.dart';
 
 class BusinessAdminDashboardScreen extends StatelessWidget {
   final Business business;
+  final StaffUser? currentStaff;
 
   const BusinessAdminDashboardScreen({
     super.key,
     required this.business,
+    this.currentStaff,
   });
+
+  bool canAccess(bool Function(StaffUser staff) check) {
+    final staff = currentStaff;
+    if (staff == null || staff.isOwner) return true;
+    return check(staff);
+  }
+
+  int menuCrossAxisCount(double width) {
+    if (width >= 1100) return 6;
+    if (width >= 900) return 5;
+    if (width >= 700) return 4;
+    if (width >= 430) return 3;
+    return 2;
+  }
 
   @override
   Widget build(BuildContext context) {
     final daysLeft = business.contractEndDate.difference(DateTime.now()).inDays;
+
+    final menuItems = [
+      DashboardMenuItem(
+        icon: Icons.qr_code_2,
+        title: 'İşletme QR',
+        isVisible: canAccess((staff) => staff.canScanQr),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => BusinessQrScreen(business: business),
+          ),
+        ),
+      ),
+      DashboardMenuItem(
+        icon: Icons.qr_code_scanner,
+        title: 'QR Okut',
+        isVisible: canAccess((staff) => staff.canScanQr || staff.canAddSale),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => QrTransactionScreen(business: business),
+          ),
+        ),
+      ),
+      DashboardMenuItem(
+        icon: Icons.group,
+        title: 'Müşteriler',
+        isVisible: canAccess((staff) => staff.canSeeMembers),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => MembersScreen(business: business)),
+        ),
+      ),
+      DashboardMenuItem(
+        icon: Icons.receipt_long,
+        title: 'Hareketler',
+        isVisible: canAccess((staff) => staff.canSeeReports),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => PointTransactionsScreen(business: business),
+          ),
+        ),
+      ),
+      DashboardMenuItem(
+        icon: Icons.payments,
+        title: 'TL Kullan',
+        isVisible: canAccess((staff) => staff.canRemoveBalance),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => BalanceSpendScreen(business: business),
+          ),
+        ),
+      ),
+      DashboardMenuItem(
+        icon: Icons.card_giftcard,
+        title: 'Ödül Kullan',
+        isVisible: canAccess(
+          (staff) => staff.canAddSale || staff.canRemoveBalance,
+        ),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => RewardRedemptionScreen(business: business),
+          ),
+        ),
+      ),
+      DashboardMenuItem(
+        icon: Icons.manage_accounts,
+        title: 'Personel',
+        isVisible: canAccess((staff) => staff.canManageStaff),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => StaffManagementScreen(business: business),
+          ),
+        ),
+      ),
+      DashboardMenuItem(
+        icon: Icons.settings,
+        title: 'Kazanım Kuralları',
+        isVisible: canAccess((staff) => staff.canEditPointRules),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => PointRulesScreen(business: business),
+          ),
+        ),
+      ),
+      DashboardMenuItem(
+        icon: Icons.campaign,
+        title: 'Kampanyalar',
+        isVisible: canAccess((staff) => staff.canCreateCampaign),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => CampaignsScreen(business: business),
+          ),
+        ),
+      ),
+      DashboardMenuItem(
+        icon: Icons.local_offer,
+        title: 'Ürünler',
+        isVisible: canAccess((staff) => staff.canCreateCampaign),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => CampaignProductsScreen(business: business),
+          ),
+        ),
+      ),
+      DashboardMenuItem(
+        icon: Icons.redeem,
+        title: 'Ödül Kataloğu',
+        isVisible: canAccess((staff) => staff.canCreateCampaign),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => RewardCatalogScreen(business: business),
+          ),
+        ),
+      ),
+      DashboardMenuItem(
+        icon: Icons.add_shopping_cart,
+        title: 'Sayaç Ekle',
+        isVisible: canAccess((staff) => staff.canAddSale),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ProductCounterScreen(business: business),
+          ),
+        ),
+      ),
+      DashboardMenuItem(
+        icon: Icons.insights,
+        title: 'Sayaç Takibi',
+        isVisible: canAccess((staff) => staff.canSeeReports),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => CustomerProductCountersScreen(business: business),
+          ),
+        ),
+      ),
+    ].where((item) => item.isVisible).toList();
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F5FF),
@@ -31,213 +197,68 @@ class BusinessAdminDashboardScreen extends StatelessWidget {
         backgroundColor: Colors.deepPurple,
         foregroundColor: Colors.white,
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          BusinessPanelHeader(business: business),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final contentWidth = constraints.maxWidth > 1180
+              ? 1180.0
+              : constraints.maxWidth;
 
-          const SizedBox(height: 22),
-
-          Row(
-            children: [
-              Expanded(
-                child: DashboardMiniBox(
-                  title: 'Puan Sistemi',
-                  value: 'Aktif',
-                  icon: Icons.stars,
-                ),
+          return Center(
+            child: SizedBox(
+              width: contentWidth,
+              child: ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  BusinessPanelHeader(business: business),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: DashboardMiniBox(
+                          title: 'Puan Sistemi',
+                          value: 'Aktif',
+                          icon: Icons.stars,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: DashboardMiniBox(
+                          title: 'Sözleşme',
+                          value: business.contractAmount <= 0
+                              ? 'Ücretsiz'
+                              : daysLeft < 0
+                              ? 'Bitti'
+                              : '$daysLeft Gün',
+                          icon: Icons.description,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  const Text(
+                    'Menü',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 14),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: menuItems.length,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: menuCrossAxisCount(contentWidth),
+                      mainAxisSpacing: 14,
+                      crossAxisSpacing: 14,
+                      childAspectRatio: contentWidth >= 700 ? 1.05 : 0.95,
+                    ),
+                    itemBuilder: (context, index) {
+                      return DashboardIconButton(item: menuItems[index]);
+                    },
+                  ),
+                ],
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: DashboardMiniBox(
-                  title: 'Sözleşme',
-                  value: daysLeft < 0 ? 'Bitti' : '$daysLeft Gün',
-                  icon: Icons.description,
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 22),
-
-          PanelActionCard(
-            icon: Icons.qr_code_2,
-            title: 'İşletme QR Kodu',
-            subtitle: 'Müşterilerin işletmeye üye olması için QR oluştur.',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => BusinessQrScreen(
-                    business: business,
-                  ),
-                ),
-              );
-            },
-          ),
-
-          PanelActionCard(
-            icon: Icons.qr_code_scanner,
-            title: 'Müşteri QR Okut / Puan Gir',
-            subtitle: 'Müşteriyi seç, hesap tutarını gir, puanı otomatik ekle.',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => QrTransactionScreen(
-                    business: business,
-                  ),
-                ),
-              );
-            },
-          ),
-
-          PanelActionCard(
-            icon: Icons.local_bar,
-            title: 'Ürün Sayacı',
-            subtitle: 'Müşterinin Corona, kahve, tatlı gibi ürün sayaçlarını güncelle.',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => ProductCounterScreen(
-                    business: business,
-                  ),
-                ),
-              );
-            },
-          ),
-
-          PanelActionCard(
-            icon: Icons.bar_chart,
-            title: 'Müşteri Ürün Sayaçları',
-            subtitle: 'Corona 7/20, Kahve 3/10 gibi müşteri ürün ilerlemelerini gör.',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => CustomerProductCountersScreen(
-                    business: business,
-                  ),
-                ),
-              );
-            },
-          ),
-
-          PanelActionCard(
-            icon: Icons.receipt_long,
-            title: 'Puan Hareketleri',
-            subtitle: 'Hangi müşteriye hangi hesaptan kaç puan verildiğini gör.',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => PointTransactionsScreen(
-                    business: business,
-                  ),
-                ),
-              );
-            },
-          ),
-
-          PanelActionCard(
-            icon: Icons.group,
-            title: 'Müşteriler',
-            subtitle: '${business.name} üyelerini ve puanlarını görüntüle.',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => MembersScreen(
-                    business: business,
-                  ),
-                ),
-              );
-            },
-          ),
-
-          PanelActionCard(
-            icon: Icons.settings,
-            title: 'Puanlama Ayarları',
-            subtitle: 'Hesap tutarına göre puan basamakları oluştur.',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => PointRulesScreen(
-                    business: business,
-                  ),
-                ),
-              );
-            },
-          ),
-
-          PanelActionCard(
-            icon: Icons.local_offer,
-            title: 'Kampanyalı Ürünler',
-            subtitle: 'Corona, kahve, tatlı gibi kampanya yapılacak ürünleri tanımla.',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => CampaignProductsScreen(
-                    business: business,
-                  ),
-                ),
-              );
-            },
-          ),
-
-          PanelActionCard(
-            icon: Icons.redeem,
-            title: 'Ödül Kataloğu',
-            subtitle: 'Kahve, tatlı, indirim ve kupon gibi ödülleri tanımla.',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => RewardCatalogScreen(
-                    business: business,
-                  ),
-                ),
-              );
-            },
-          ),
-
-          PanelActionCard(
-            icon: Icons.card_giftcard,
-            title: 'Kampanyalar',
-            subtitle: 'Harcama, ziyaret, puan ve hediye kampanyaları oluştur.',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => CampaignsScreen(
-                    business: business,
-                  ),
-                ),
-              );
-            },
-          ),
-
-          const PanelActionCard(
-            icon: Icons.message,
-            title: 'Müşteriye Mesaj Gönder',
-            subtitle: 'Üyelere kampanya veya duyuru mesajı gönder.',
-          ),
-
-          const PanelActionCard(
-            icon: Icons.manage_accounts,
-            title: 'Personel Yönetimi',
-            subtitle: 'Kasiyer, müdür ve personel yetkilerini yönet.',
-          ),
-
-          const PanelActionCard(
-            icon: Icons.analytics,
-            title: 'Raporlar',
-            subtitle: 'Günlük, haftalık ve aylık işlem raporları.',
-          ),
-        ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -246,10 +267,7 @@ class BusinessAdminDashboardScreen extends StatelessWidget {
 class BusinessPanelHeader extends StatelessWidget {
   final Business business;
 
-  const BusinessPanelHeader({
-    super.key,
-    required this.business,
-  });
+  const BusinessPanelHeader({super.key, required this.business});
 
   String formatDate(DateTime date) {
     return '${date.day.toString().padLeft(2, '0')}.'
@@ -262,7 +280,7 @@ class BusinessPanelHeader extends StatelessWidget {
     final daysLeft = business.contractEndDate.difference(DateTime.now()).inDays;
 
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [Color(0xFF4B22C8), Color(0xFF7C4DFF)],
@@ -272,40 +290,37 @@ class BusinessPanelHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.store, color: Colors.white, size: 46),
-          const SizedBox(height: 16),
-
+          const Icon(Icons.store, color: Colors.white, size: 42),
+          const SizedBox(height: 14),
           Text(
             business.name,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 30,
+              fontSize: 28,
               fontWeight: FontWeight.bold,
             ),
           ),
-
           const SizedBox(height: 8),
-
           Text(
             'İşletme Kodu: ${business.code}',
             style: const TextStyle(color: Colors.white70),
           ),
-
           const SizedBox(height: 6),
-
           Text(
-            'Sözleşme Bitiş: ${formatDate(business.contractEndDate)}',
+            business.contractAmount <= 0
+                ? 'Sözleşme: Tanımlanmadı / Ücretsiz'
+                : 'Sözleşme: ${formatDate(business.contractEndDate)}',
             style: const TextStyle(color: Colors.white70),
           ),
-
           const SizedBox(height: 6),
-
           Text(
-            daysLeft < 0
-                ? 'Sözleşme Durumu: Süresi Doldu'
-                : 'Sözleşme Durumu: $daysLeft gün kaldı',
-            style: TextStyle(
-              color: daysLeft < 0 ? Colors.redAccent.shade100 : Colors.white70,
+            business.contractAmount <= 0
+                ? 'Ücretsiz kullanım'
+                : daysLeft < 0
+                ? 'Süresi doldu'
+                : '$daysLeft gün kaldı',
+            style: const TextStyle(
+              color: Colors.white,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -330,70 +345,89 @@ class DashboardMiniBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
       child: Column(
         children: [
-          Icon(icon, color: Colors.deepPurple, size: 30),
-          const SizedBox(height: 10),
+          Icon(icon, color: Colors.deepPurple, size: 28),
+          const SizedBox(height: 8),
           Text(
             value,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 22,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
           ),
-          Text(
-            title,
-            style: const TextStyle(color: Colors.black54),
-          ),
+          Text(title, style: const TextStyle(color: Colors.black54)),
         ],
       ),
     );
   }
 }
 
-class PanelActionCard extends StatelessWidget {
+class DashboardMenuItem {
   final IconData icon;
   final String title;
-  final String subtitle;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
+  final bool isVisible;
 
-  const PanelActionCard({
-    super.key,
+  const DashboardMenuItem({
     required this.icon,
     required this.title,
-    required this.subtitle,
-    this.onTap,
+    required this.onTap,
+    this.isVisible = true,
   });
+}
+
+class DashboardIconButton extends StatelessWidget {
+  final DashboardMenuItem item;
+
+  const DashboardIconButton({super.key, required this.item});
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 16),
-      child: ListTile(
-        onTap: onTap,
-        contentPadding: const EdgeInsets.all(18),
-        leading: CircleAvatar(
-          backgroundColor: Colors.deepPurple,
-          child: Icon(icon, color: Colors.white),
+    return InkWell(
+      onTap: item.onTap,
+      borderRadius: BorderRadius.circular(24),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x14000000),
+              blurRadius: 14,
+              offset: Offset(0, 8),
+            ),
+          ],
         ),
-        title: Text(
-          title,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              height: 54,
+              width: 54,
+              decoration: BoxDecoration(
+                color: Colors.deepPurple,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Icon(item.icon, color: Colors.white, size: 30),
+            ),
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Text(
+                item.title,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ],
         ),
-        subtitle: Text(subtitle),
-        trailing: const Icon(Icons.chevron_right),
       ),
     );
   }

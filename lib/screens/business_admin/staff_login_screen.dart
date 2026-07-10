@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../models/business.dart';
 import '../../services/business_service.dart';
+import '../../services/staff_user_service.dart';
+import '../../services/password_hash_service.dart';
 import 'business_admin_dashboard_screen.dart';
 
 class StaffLoginScreen extends StatefulWidget {
@@ -11,19 +13,19 @@ class StaffLoginScreen extends StatefulWidget {
 }
 
 class _StaffLoginScreenState extends State<StaffLoginScreen> {
-  final emailController = TextEditingController();
+  final usernameController = TextEditingController();
   final passwordController = TextEditingController();
 
   bool isLoading = false;
   bool showPassword = false;
 
   Future<void> loginBusinessAdmin() async {
-    final email = emailController.text.trim();
+    final username = usernameController.text.trim();
     final password = passwordController.text.trim();
 
-    if (email.isEmpty || password.isEmpty) {
+    if (username.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('E-posta ve şifre giriniz')),
+        const SnackBar(content: Text('Kullanıcı adı ve şifre giriniz')),
       );
       return;
     }
@@ -33,14 +35,35 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
     });
 
     final List<Business> businesses = await BusinessService.getBusinessesOnce();
+    final staffUser = await StaffUserService.findByEmailAndPassword(
+      email: username,
+      password: password,
+    );
 
     Business? foundBusiness;
 
-    for (final item in businesses) {
-      if (item.adminEmail.toLowerCase() == email.toLowerCase() &&
-          item.adminPassword == password) {
-        foundBusiness = item;
-        break;
+    if (staffUser != null) {
+      for (final item in businesses) {
+        if (item.id == staffUser.businessId) {
+          foundBusiness = item;
+          break;
+        }
+      }
+    } else {
+      for (final item in businesses) {
+        if ((item.adminUsername.toLowerCase() == username.toLowerCase() ||
+                item.adminEmail.toLowerCase() == username.toLowerCase()) &&
+            PasswordHashService.verify(password, item.adminPassword)) {
+          foundBusiness = item;
+          if (!PasswordHashService.isHashed(item.adminPassword)) {
+            await BusinessService.updateBusiness(
+              item.copyWith(
+                adminPassword: PasswordHashService.hash(password),
+              ),
+            );
+          }
+          break;
+        }
       }
     }
 
@@ -58,8 +81,22 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
     }
 
     if (!foundBusiness.isActive) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Bu işletme pasif durumda')));
+      return;
+    }
+
+    final contractExpired =
+        foundBusiness.contractEndDate.isBefore(DateTime.now()) ||
+        foundBusiness.contractStatus == 'expired' ||
+        foundBusiness.contractStatus == 'cancelled';
+
+    if (contractExpired) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bu işletme pasif durumda')),
+        const SnackBar(
+          content: Text('Bu işletmenin sözleşmesi sona ermiş. Panele erişilemez.'),
+        ),
       );
       return;
     }
@@ -69,6 +106,7 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
       MaterialPageRoute(
         builder: (context) => BusinessAdminDashboardScreen(
           business: foundBusiness!,
+          currentStaff: staffUser,
         ),
       ),
     );
@@ -76,7 +114,7 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
 
   @override
   void dispose() {
-    emailController.dispose();
+    usernameController.dispose();
     passwordController.dispose();
     super.dispose();
   }
@@ -101,7 +139,7 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
               borderRadius: BorderRadius.circular(28),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
+                  color: Colors.black.withValues(alpha: 0.08),
                   blurRadius: 24,
                   offset: const Offset(0, 12),
                 ),
@@ -109,32 +147,24 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
             ),
             child: Column(
               children: [
-                const Icon(
-                  Icons.store,
-                  size: 80,
-                  color: Colors.deepPurple,
-                ),
+                const Icon(Icons.store, size: 80, color: Colors.deepPurple),
                 const SizedBox(height: 20),
                 const Text(
                   'İşletme Paneli',
-                  style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'İşletme admin e-postası ve şifresi ile giriş yapın.',
+                  'İşletme kullanıcı adı ve şifresi ile giriş yapın.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.black54),
                 ),
                 const SizedBox(height: 30),
                 TextField(
-                  controller: emailController,
-                  keyboardType: TextInputType.emailAddress,
+                  controller: usernameController,
                   decoration: InputDecoration(
-                    labelText: 'Admin E-posta',
-                    prefixIcon: const Icon(Icons.email),
+                    labelText: 'Kullanıcı Adı',
+                    prefixIcon: const Icon(Icons.person),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(18),
                     ),

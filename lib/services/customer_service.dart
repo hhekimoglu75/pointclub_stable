@@ -15,11 +15,18 @@ class CustomerService {
     await _customersCollection.doc(customer.id).set(data);
   }
 
-  static Future<void> updateCustomer(Customer customer, String businessId) async {
+  static Future<void> updateCustomer(
+    Customer customer,
+    String businessId,
+  ) async {
     final data = customer.toJson();
     data['businessId'] = businessId;
 
     await _customersCollection.doc(customer.id).update(data);
+  }
+
+  static Future<void> deleteCustomer(String customerId) async {
+    await _customersCollection.doc(customerId).delete();
   }
 
   static Future<Customer?> findByEmail(String email) async {
@@ -48,7 +55,6 @@ class CustomerService {
     return Customer.fromJson(snapshot.docs.first.data());
   }
 
-
   static Stream<Customer?> watchCustomerById(String customerId) {
     return _customersCollection.doc(customerId).snapshots().map((doc) {
       if (!doc.exists || doc.data() == null) {
@@ -64,14 +70,14 @@ class CustomerService {
         .where('businessId', isEqualTo: businessId)
         .snapshots()
         .map((snapshot) {
-      final customers = snapshot.docs
-          .map((doc) => Customer.fromJson(doc.data()))
-          .toList();
+          final customers = snapshot.docs
+              .map((doc) => Customer.fromJson(doc.data()))
+              .toList();
 
-      customers.sort((a, b) => a.fullName.compareTo(b.fullName));
+          customers.sort((a, b) => a.fullName.compareTo(b.fullName));
 
-      return customers;
-    });
+          return customers;
+        });
   }
 
   static Future<List<Customer>> getCustomersByBusinessOnce(

@@ -9,10 +9,7 @@ import 'customer_main_screen.dart';
 class CustomerRegisterScreen extends StatefulWidget {
   final Business business;
 
-  const CustomerRegisterScreen({
-    super.key,
-    required this.business,
-  });
+  const CustomerRegisterScreen({super.key, required this.business});
 
   @override
   State<CustomerRegisterScreen> createState() => _CustomerRegisterScreenState();
@@ -63,7 +60,7 @@ class _CustomerRegisterScreenState extends State<CustomerRegisterScreen> {
   bool isValidBirthDigits(String digits) {
     if (digits.isEmpty) return true;
 
-    if (digits.length >= 1) {
+    if (digits.isNotEmpty) {
       if (!['0', '1', '2', '3'].contains(digits[0])) return false;
     }
 
@@ -154,21 +151,21 @@ class _CustomerRegisterScreenState extends State<CustomerRegisterScreen> {
     final birthDate = parseBirthDate(birthDateController.text.trim());
 
     setState(() {
-      fullNameError =
-          fullNameController.text.trim().isEmpty ? 'Ad Soyad gerekli' : null;
-
-      phoneError = phoneDigits.length != 10
-          ? 'Telefon 10 haneli olmalı'
+      fullNameError = fullNameController.text.trim().isEmpty
+          ? 'Ad Soyad gerekli'
           : null;
+
+      phoneError = phoneDigits.length != 10 ? 'Telefon 10 haneli olmalı' : null;
 
       emailError = emailController.text.trim().isEmpty
           ? 'E-posta gerekli'
           : !isValidEmail(emailController.text.trim())
-              ? 'Geçerli e-posta giriniz'
-              : null;
+          ? 'Geçerli e-posta giriniz'
+          : null;
 
-      birthDateError =
-          birthDate == null ? 'Geçerli doğum tarihi giriniz' : null;
+      birthDateError = birthDate == null
+          ? 'Geçerli doğum tarihi giriniz'
+          : null;
 
       passwordError = passwordController.text.length < 6
           ? 'Şifre en az 6 karakter olmalı'
@@ -176,8 +173,8 @@ class _CustomerRegisterScreenState extends State<CustomerRegisterScreen> {
 
       passwordAgainError =
           passwordController.text != passwordAgainController.text
-              ? 'Şifreler eşleşmiyor'
-              : null;
+          ? 'Şifreler eşleşmiyor'
+          : null;
     });
 
     return fullNameError == null &&
@@ -213,11 +210,11 @@ class _CustomerRegisterScreenState extends State<CustomerRegisterScreen> {
       final fullPhone =
           '+${countryCodeController.text.trim()} ${phoneController.text.trim()}';
 
-      final authResult =
-          await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: email,
-        password: passwordController.text.trim(),
-      );
+      final authResult = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(
+            email: email,
+            password: passwordController.text.trim(),
+          );
 
       final authUser = authResult.user;
 
@@ -248,7 +245,7 @@ class _CustomerRegisterScreenState extends State<CustomerRegisterScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '${widget.business.name} üyeliği oluşturuldu. ${widget.business.welcomeBonus} puan eklendi.',
+            '${widget.business.name} üyeliği oluşturuldu. ${widget.business.welcomeBonus} TL eklendi.',
           ),
         ),
       );
@@ -256,10 +253,8 @@ class _CustomerRegisterScreenState extends State<CustomerRegisterScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => CustomerMainScreen(
-            business: widget.business,
-            customer: customer,
-          ),
+          builder: (context) =>
+              CustomerMainScreen(business: widget.business, customer: customer),
         ),
       );
     } on FirebaseAuthException catch (e) {
@@ -281,9 +276,9 @@ class _CustomerRegisterScreenState extends State<CustomerRegisterScreen> {
         isSaving = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     } catch (e) {
       if (!mounted) return;
 
@@ -291,9 +286,9 @@ class _CustomerRegisterScreenState extends State<CustomerRegisterScreen> {
         isSaving = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Kayıt başarısız: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Kayıt başarısız: $e')));
     }
   }
 
@@ -347,7 +342,7 @@ class _CustomerRegisterScreenState extends State<CustomerRegisterScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Hoş geldin bonusu: ${widget.business.welcomeBonus} puan',
+                  'Hoş geldin bonusu: ${widget.business.welcomeBonus} TL',
                   style: const TextStyle(color: Colors.white70),
                 ),
               ],

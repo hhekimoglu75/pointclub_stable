@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "785611197505",
+    "project_id": "pointclub-3dba8",
+    "storage_bucket": "pointclub-3dba8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:785611197505:android:60cc96815f9bbe028d8ac0",
+        "android_client_info": {
+          "package_name": "com.example.loyalty_platform"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDkNeFIE9fPkrAT7S9DKKchlgyCQpJcCJ8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:785611197505:android:686df17b57a40a298d8ac0",
+        "android_client_info": {
+          "package_name": "com.hakanhekimoglu.pointclub"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDkNeFIE9fPkrAT7S9DKKchlgyCQpJcCJ8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

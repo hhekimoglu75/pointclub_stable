@@ -7,25 +7,17 @@ import '../../services/reward_item_service.dart';
 class RewardCatalogScreen extends StatelessWidget {
   final Business business;
 
-  const RewardCatalogScreen({
-    super.key,
-    required this.business,
-  });
+  const RewardCatalogScreen({super.key, required this.business});
 
   void openAddRewardSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (context) => AddRewardSheet(
-        business: business,
-      ),
+      builder: (context) => AddRewardSheet(business: business),
     );
   }
 
-  Future<void> deleteReward(
-    BuildContext context,
-    RewardItem reward,
-  ) async {
+  Future<void> deleteReward(BuildContext context, RewardItem reward) async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -38,10 +30,7 @@ class RewardCatalogScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(
-              'Sil',
-              style: TextStyle(color: Colors.red),
-            ),
+            child: const Text('Sil', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -82,20 +71,14 @@ class RewardCatalogScreen extends StatelessWidget {
         label: const Text('Yeni Ödül'),
       ),
       body: StreamBuilder<List<RewardItem>>(
-        stream: RewardItemService.watchRewardsByBusiness(
-          business.id,
-        ),
+        stream: RewardItemService.watchRewardsByBusiness(business.id),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(
-              child: Text('Ödüller yüklenemedi'),
-            );
+            return const Center(child: Text('Ödüller yüklenemedi'));
           }
 
           if (!snapshot.hasData) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           final rewards = snapshot.data!;
@@ -110,8 +93,7 @@ class RewardCatalogScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Icon(
                       Icons.card_giftcard,
@@ -124,16 +106,13 @@ class RewardCatalogScreen extends StatelessWidget {
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 25,
-                        fontWeight:
-                            FontWeight.bold,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 8),
                     const Text(
                       'Kampanyalarda kullanılacak ödüller.',
-                      style: TextStyle(
-                        color: Colors.white70,
-                      ),
+                      style: TextStyle(color: Colors.white70),
                     ),
                   ],
                 ),
@@ -142,37 +121,22 @@ class RewardCatalogScreen extends StatelessWidget {
               const SizedBox(height: 22),
 
               if (rewards.isEmpty)
-                const Text(
-                  'Henüz ödül yok. Sağ alttan yeni ödül ekleyin.',
-                )
+                const Text('Henüz ödül yok. Sağ alttan yeni ödül ekleyin.')
               else
                 ...rewards.map(
                   (reward) => Card(
-                    margin:
-                        const EdgeInsets.only(
-                      bottom: 14,
-                    ),
+                    margin: const EdgeInsets.only(bottom: 14),
                     child: ListTile(
-                      contentPadding:
-                          const EdgeInsets.all(
-                        18,
-                      ),
+                      contentPadding: const EdgeInsets.all(18),
                       leading: CircleAvatar(
-                        backgroundColor:
-                            reward.isActive
-                                ? Colors.green
-                                : Colors.grey,
-                        child: const Icon(
-                          Icons.redeem,
-                          color: Colors.white,
-                        ),
+                        backgroundColor: reward.isActive
+                            ? Colors.green
+                            : Colors.grey,
+                        child: const Icon(Icons.redeem, color: Colors.white),
                       ),
                       title: Text(
                         reward.name,
-                        style: const TextStyle(
-                          fontWeight:
-                              FontWeight.bold,
-                        ),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       subtitle: Text(
                         'Tür: ${rewardTypeText(reward.rewardType)}\n'
@@ -181,15 +145,8 @@ class RewardCatalogScreen extends StatelessWidget {
                         'Durum: ${reward.isActive ? "Aktif" : "Pasif"}',
                       ),
                       trailing: IconButton(
-                        icon: const Icon(
-                          Icons.delete,
-                          color: Colors.red,
-                        ),
-                        onPressed: () =>
-                            deleteReward(
-                          context,
-                          reward,
-                        ),
+                        icon: const Icon(Icons.delete, color: Colors.red),
+                        onPressed: () => deleteReward(context, reward),
                       ),
                     ),
                   ),
@@ -207,32 +164,22 @@ class RewardCatalogScreen extends StatelessWidget {
 class AddRewardSheet extends StatefulWidget {
   final Business business;
 
-  const AddRewardSheet({
-    super.key,
-    required this.business,
-  });
+  const AddRewardSheet({super.key, required this.business});
 
   @override
-  State<AddRewardSheet> createState() =>
-      _AddRewardSheetState();
+  State<AddRewardSheet> createState() => _AddRewardSheetState();
 }
 
-class _AddRewardSheetState
-    extends State<AddRewardSheet> {
-  final nameController =
-      TextEditingController();
+class _AddRewardSheetState extends State<AddRewardSheet> {
+  final nameController = TextEditingController();
 
-  final descriptionController =
-      TextEditingController();
+  final descriptionController = TextEditingController();
 
-  final valueController =
-      TextEditingController();
+  final valueController = TextEditingController();
 
-  final stockController =
-      TextEditingController(text: '0');
+  final stockController = TextEditingController(text: '0');
 
-  final requiredPointsController =
-      TextEditingController(text: '0');
+  final requiredPointsController = TextEditingController(text: '0');
 
   String rewardType = 'product';
 
@@ -241,38 +188,21 @@ class _AddRewardSheetState
   bool isSaving = false;
 
   Future<void> saveReward() async {
-    final name =
-        nameController.text.trim();
+    final name = nameController.text.trim();
 
-    final description =
-        descriptionController.text.trim();
+    final description = descriptionController.text.trim();
 
     final value = double.tryParse(
-      valueController.text
-          .trim()
-          .replaceAll(',', '.'),
+      valueController.text.trim().replaceAll(',', '.'),
     );
 
-    final stock =
-        int.tryParse(stockController.text) ??
-            0;
+    final stock = int.tryParse(stockController.text) ?? 0;
 
-    final requiredPoints =
-        int.tryParse(
-              requiredPointsController.text,
-            ) ??
-            0;
+    final requiredPoints = int.tryParse(requiredPointsController.text) ?? 0;
 
-    if (name.isEmpty ||
-        value == null ||
-        value <= 0) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Ödül adı ve değer giriniz',
-          ),
-        ),
+    if (name.isEmpty || value == null || value <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Ödül adı ve değer giriniz')),
       );
       return;
     }
@@ -282,10 +212,8 @@ class _AddRewardSheetState
     });
 
     final reward = RewardItem(
-      id:
-          'RW-${DateTime.now().millisecondsSinceEpoch}',
-      businessId:
-          widget.business.id,
+      id: 'RW-${DateTime.now().millisecondsSinceEpoch}',
+      businessId: widget.business.id,
       name: name,
       description: description,
       rewardType: rewardType,
@@ -293,14 +221,11 @@ class _AddRewardSheetState
       isActive: isActive,
       trackStock: trackStock,
       stockQuantity: stock,
-      requiredPoints:
-          requiredPoints,
+      requiredPoints: requiredPoints,
       createdAt: DateTime.now(),
     );
 
-    await RewardItemService.addReward(
-      reward,
-    );
+    await RewardItemService.addReward(reward);
 
     if (!mounted) return;
 
@@ -324,85 +249,51 @@ class _AddRewardSheetState
         left: 22,
         right: 22,
         top: 22,
-        bottom: MediaQuery.of(context)
-                .viewInsets
-                .bottom +
-            22,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 22,
       ),
       child: SingleChildScrollView(
         child: Column(
-          mainAxisSize:
-              MainAxisSize.min,
+          mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
               'Yeni Ödül',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight:
-                    FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 18),
 
             TextField(
-              controller:
-                  nameController,
-              decoration:
-                  const InputDecoration(
-                labelText:
-                    'Ödül Adı',
-                hintText:
-                    'Kahve, Tatlı, Pizza...',
+              controller: nameController,
+              decoration: const InputDecoration(
+                labelText: 'Ödül Adı',
+                hintText: 'Kahve, Tatlı, Pizza...',
               ),
             ),
 
             const SizedBox(height: 14),
 
             TextField(
-              controller:
-                  descriptionController,
-              decoration:
-                  const InputDecoration(
-                labelText:
-                    'Açıklama',
-              ),
+              controller: descriptionController,
+              decoration: const InputDecoration(labelText: 'Açıklama'),
             ),
 
             const SizedBox(height: 14),
 
-            DropdownButtonFormField<
-                String>(
-              value: rewardType,
-              decoration:
-                  const InputDecoration(
-                labelText:
-                    'Ödül Türü',
-              ),
+            DropdownButtonFormField<String>(
+              initialValue: rewardType,
+              decoration: const InputDecoration(labelText: 'Ödül Türü'),
               items: const [
-                DropdownMenuItem(
-                  value: 'product',
-                  child:
-                      Text('Ürün'),
-                ),
-                DropdownMenuItem(
-                  value: 'discount',
-                  child:
-                      Text('İndirim'),
-                ),
-                DropdownMenuItem(
-                  value: 'coupon',
-                  child:
-                      Text('Kupon'),
-                ),
+                DropdownMenuItem(value: 'product', child: Text('Ürün')),
+                DropdownMenuItem(value: 'discount', child: Text('İndirim')),
+                DropdownMenuItem(value: 'coupon', child: Text('Kupon')),
               ],
               onChanged: (value) {
-                if (value ==
-                    null) return;
+                if (value == null) {
+                  return;
+                }
 
                 setState(() {
-                  rewardType =
-                      value;
+                  rewardType = value;
                 });
               },
             ),
@@ -410,96 +301,56 @@ class _AddRewardSheetState
             const SizedBox(height: 14),
 
             TextField(
-              controller:
-                  valueController,
-              keyboardType:
-                  TextInputType
-                      .number,
-              decoration:
-                  const InputDecoration(
-                labelText:
-                    'Ödül Değeri',
-              ),
+              controller: valueController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Ödül Değeri'),
             ),
 
             const SizedBox(height: 14),
 
             TextField(
-              controller:
-                  requiredPointsController,
-              keyboardType:
-                  TextInputType
-                      .number,
-              decoration:
-                  const InputDecoration(
-                labelText:
-                    'Gerekli Puan',
-              ),
+              controller: requiredPointsController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Gerekli Puan'),
             ),
 
             const SizedBox(height: 14),
 
             SwitchListTile(
-              value:
-                  trackStock,
-              onChanged:
-                  (value) {
+              value: trackStock,
+              onChanged: (value) {
                 setState(() {
-                  trackStock =
-                      value;
+                  trackStock = value;
                 });
               },
-              title: const Text(
-                'Stok Takibi',
-              ),
+              title: const Text('Stok Takibi'),
             ),
 
             if (trackStock)
               TextField(
-                controller:
-                    stockController,
-                keyboardType:
-                    TextInputType
-                        .number,
-                decoration:
-                    const InputDecoration(
-                  labelText:
-                      'Stok',
-                ),
+                controller: stockController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Stok'),
               ),
 
             SwitchListTile(
-              value:
-                  isActive,
-              onChanged:
-                  (value) {
+              value: isActive,
+              onChanged: (value) {
                 setState(() {
-                  isActive =
-                      value;
+                  isActive = value;
                 });
               },
-              title: const Text(
-                'Aktif',
-              ),
+              title: const Text('Aktif'),
             ),
 
             const SizedBox(height: 18),
 
             SizedBox(
-              width:
-                  double.infinity,
+              width: double.infinity,
               height: 52,
-              child:
-                  ElevatedButton(
-                onPressed:
-                    isSaving
-                        ? null
-                        : saveReward,
-                child: Text(
-                  isSaving
-                      ? 'Kaydediliyor...'
-                      : 'Ödülü Kaydet',
-                ),
+              child: ElevatedButton(
+                onPressed: isSaving ? null : saveReward,
+                child: Text(isSaving ? 'Kaydediliyor...' : 'Ödülü Kaydet'),
               ),
             ),
           ],

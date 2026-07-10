@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import '../../models/business.dart';
@@ -8,10 +10,7 @@ import 'customer_login_screen.dart';
 class CustomerScanResultScreen extends StatefulWidget {
   final String qrData;
 
-  const CustomerScanResultScreen({
-    super.key,
-    required this.qrData,
-  });
+  const CustomerScanResultScreen({super.key, required this.qrData});
 
   @override
   State<CustomerScanResultScreen> createState() =>
@@ -30,6 +29,21 @@ class _CustomerScanResultScreenState extends State<CustomerScanResultScreen> {
   }
 
   String extractBusinessCode(String qrData) {
+    try {
+      final decoded = jsonDecode(qrData);
+
+      if (decoded is Map<String, dynamic>) {
+        final type = decoded['type']?.toString();
+        final businessCode = decoded['businessCode']?.toString();
+
+        if (type == 'business' && businessCode != null) {
+          return businessCode.trim();
+        }
+      }
+    } catch (_) {
+      // Non-JSON QR payloads are handled by the legacy formats below.
+    }
+
     if (qrData.startsWith('POINTCLUB_BUSINESS:')) {
       return qrData.replaceFirst('POINTCLUB_BUSINESS:', '').trim();
     }
@@ -68,9 +82,7 @@ class _CustomerScanResultScreenState extends State<CustomerScanResultScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => CustomerRegisterScreen(
-          business: business!,
-        ),
+        builder: (context) => CustomerRegisterScreen(business: business!),
       ),
     );
   }
@@ -81,9 +93,7 @@ class _CustomerScanResultScreenState extends State<CustomerScanResultScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => CustomerLoginScreen(
-          business: business!,
-        ),
+        builder: (context) => CustomerLoginScreen(business: business!),
       ),
     );
   }
@@ -108,7 +118,7 @@ class _CustomerScanResultScreenState extends State<CustomerScanResultScreen> {
               borderRadius: BorderRadius.circular(30),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
+                  color: Colors.black.withValues(alpha: 0.08),
                   blurRadius: 24,
                   offset: const Offset(0, 12),
                 ),
@@ -124,87 +134,80 @@ class _CustomerScanResultScreenState extends State<CustomerScanResultScreen> {
                     ],
                   )
                 : errorMessage != null
-                    ? Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.error_outline,
-                            color: Colors.red,
-                            size: 70,
-                          ),
-                          const SizedBox(height: 18),
-                          const Text(
-                            'QR okunamadı',
-                            style: TextStyle(
-                              fontSize: 25,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            errorMessage!,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.black54),
-                          ),
-                        ],
-                      )
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.verified,
-                            color: Colors.green,
-                            size: 76,
-                          ),
-                          const SizedBox(height: 18),
-                          Text(
-                            business!.name,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 30,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'İşletme Kodu: ${business!.code}',
-                            style: const TextStyle(color: Colors.black54),
-                          ),
-                          const SizedBox(height: 24),
-                          const Text(
-                            'Bu işletmenin PointClub üyeliğine katılabilir veya mevcut hesabınızla giriş yapabilirsiniz.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.black54,
-                              fontSize: 15,
-                            ),
-                          ),
-                          const SizedBox(height: 28),
-                          SizedBox(
-                            width: double.infinity,
-                            height: 54,
-                            child: ElevatedButton.icon(
-                              onPressed: openRegister,
-                              icon: const Icon(Icons.person_add),
-                              label: const Text('Yeni Üyelik Oluştur'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.deepPurple,
-                                foregroundColor: Colors.white,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          SizedBox(
-                            width: double.infinity,
-                            height: 54,
-                            child: OutlinedButton.icon(
-                              onPressed: openLogin,
-                              icon: const Icon(Icons.login),
-                              label: const Text('Zaten Üyeyim'),
-                            ),
-                          ),
-                        ],
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        color: Colors.red,
+                        size: 70,
                       ),
+                      const SizedBox(height: 18),
+                      const Text(
+                        'QR okunamadı',
+                        style: TextStyle(
+                          fontSize: 25,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        errorMessage!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.black54),
+                      ),
+                    ],
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.verified, color: Colors.green, size: 76),
+                      const SizedBox(height: 18),
+                      Text(
+                        business!.name,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'İşletme Kodu: ${business!.code}',
+                        style: const TextStyle(color: Colors.black54),
+                      ),
+                      const SizedBox(height: 24),
+                      const Text(
+                        'Bu işletmenin PointClub üyeliğine katılabilir veya mevcut hesabınızla giriş yapabilirsiniz.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.black54, fontSize: 15),
+                      ),
+                      const SizedBox(height: 28),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 54,
+                        child: ElevatedButton.icon(
+                          onPressed: openRegister,
+                          icon: const Icon(Icons.person_add),
+                          label: const Text('Yeni Üyelik Oluştur'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.deepPurple,
+                            foregroundColor: Colors.white,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 54,
+                        child: OutlinedButton.icon(
+                          onPressed: openLogin,
+                          icon: const Icon(Icons.login),
+                          label: const Text('Zaten Üyeyim'),
+                        ),
+                      ),
+                    ],
+                  ),
           ),
         ),
       ),

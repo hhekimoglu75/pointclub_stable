@@ -404,7 +404,7 @@ class _AddCampaignSheetState extends State<AddCampaignSheet> {
             const SizedBox(height: 14),
 
             DropdownButtonFormField<String>(
-              value: campaignType,
+              initialValue: campaignType,
               decoration: const InputDecoration(labelText: 'Kampanya Türü'),
               items: const [
                 DropdownMenuItem(
@@ -459,7 +459,7 @@ class _AddCampaignSheetState extends State<AddCampaignSheet> {
             const SizedBox(height: 14),
 
             DropdownButtonFormField<String>(
-              value: rewardType,
+              initialValue: rewardType,
               decoration: const InputDecoration(labelText: 'Ödül Türü'),
               items: const [
                 DropdownMenuItem(value: 'point', child: Text('Ekstra Puan')),

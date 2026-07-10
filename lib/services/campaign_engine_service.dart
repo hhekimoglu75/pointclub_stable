@@ -1,9 +1,12 @@
 import '../models/business.dart';
+import '../models/campaign.dart';
 import '../models/customer.dart';
+import '../models/customer_reward.dart';
 import '../models/point_transaction.dart';
 
 import 'campaign_service.dart';
 import 'customer_service.dart';
+import 'customer_reward_service.dart';
 import 'point_transaction_service.dart';
 
 class CampaignEngineService {
@@ -20,18 +23,25 @@ class CampaignEngineService {
       if (!campaign.autoApply || !campaign.isActive) continue;
 
       if (campaign.campaignType == 'spending') {
-        if (amountPaid >= campaign.requiredAmount &&
-            campaign.rewardType == 'point') {
-          final bonusPoints = campaign.rewardValue.round();
+        if (amountPaid >= campaign.requiredAmount) {
+          if (campaign.rewardType == 'point') {
+            final bonusPoints = campaign.rewardValue.round();
 
-          await _giveBonusPoints(
-            business: business,
-            customer: customer,
-            points: bonusPoints,
-            note: 'Kampanya: ${campaign.title}',
-          );
+            await _giveBonusPoints(
+              business: business,
+              customer: customer,
+              points: bonusPoints,
+              note: 'Kampanya: ${campaign.title}',
+            );
 
-          totalBonusPoints += bonusPoints;
+            totalBonusPoints += bonusPoints;
+          } else {
+            await _giveCampaignReward(
+              business: business,
+              customer: customer,
+              campaign: campaign,
+            );
+          }
         }
       }
 
@@ -94,6 +104,38 @@ class CampaignEngineService {
     );
 
     await PointTransactionService.addTransaction(transaction);
+  }
+
+  static Future<void> _giveCampaignReward({
+    required Business business,
+    required Customer customer,
+    required Campaign campaign,
+  }) async {
+    final rewardName = campaign.rewardDescription.trim().isEmpty
+        ? campaign.title
+        : campaign.rewardDescription.trim();
+
+    final reward = CustomerReward(
+      id: 'CR-${DateTime.now().millisecondsSinceEpoch}-${campaign.id}',
+      businessId: business.id,
+      businessName: business.name,
+      customerId: customer.id,
+      customerName: customer.fullName,
+      rewardId: campaign.id,
+      rewardName: rewardName,
+      rewardType: campaign.rewardType == 'gift'
+          ? 'product'
+          : campaign.rewardType,
+      quantity: campaign.rewardValue.round() <= 0
+          ? 1
+          : campaign.rewardValue.round(),
+      isUsed: false,
+      sourceCampaignId: campaign.id,
+      sourceCampaignName: campaign.title,
+      createdAt: DateTime.now(),
+    );
+
+    await CustomerRewardService.addReward(reward);
   }
 
   static bool _isBirthdayToday(DateTime birthDate) {

@@ -14,10 +14,7 @@ import 'customer_qr_scanner_screen.dart';
 class QrTransactionScreen extends StatefulWidget {
   final Business business;
 
-  const QrTransactionScreen({
-    super.key,
-    required this.business,
-  });
+  const QrTransactionScreen({super.key, required this.business});
 
   @override
   State<QrTransactionScreen> createState() => _QrTransactionScreenState();
@@ -35,7 +32,6 @@ class _QrTransactionScreenState extends State<QrTransactionScreen> {
   int campaignBonusPoints = 0;
 
   bool isSaving = false;
-
 
   Customer? customerFromQr(String qrData, List<Customer> customers) {
     try {
@@ -68,9 +64,7 @@ class _QrTransactionScreenState extends State<QrTransactionScreen> {
   Future<void> scanCustomerQr(List<Customer> customers) async {
     final qrData = await Navigator.push<String>(
       context,
-      MaterialPageRoute(
-        builder: (context) => const CustomerQrScannerScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const CustomerQrScannerScreen()),
     );
 
     if (qrData == null || qrData.isEmpty) return;
@@ -93,11 +87,10 @@ class _QrTransactionScreenState extends State<QrTransactionScreen> {
       campaignBonusPoints = 0;
     });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${customer.fullName} seçildi')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('${customer.fullName} seçildi')));
   }
-
 
   Future<void> calculatePoints() async {
     final amount = double.tryParse(
@@ -131,9 +124,9 @@ class _QrTransactionScreenState extends State<QrTransactionScreen> {
     );
 
     if (selectedCustomer == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Lütfen müşteri seçin')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Lütfen müşteri seçin')));
       return;
     }
 
@@ -146,10 +139,12 @@ class _QrTransactionScreenState extends State<QrTransactionScreen> {
 
     await calculatePoints();
 
+    if (!mounted) return;
+
     if (calculatedPoints <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Bu tutar için aktif puan kuralı bulunamadı'),
+          content: Text('Bu tutar için aktif TL kuralı bulunamadı'),
         ),
       );
       return;
@@ -179,7 +174,7 @@ class _QrTransactionScreenState extends State<QrTransactionScreen> {
       pointPercent: calculatedPercent,
       earnedPoints: calculatedPoints,
       type: 'earn',
-      note: 'Hesap üzerinden puan kazanımı',
+      note: 'Hesap üzerinden TL kazanımı',
       createdAt: DateTime.now(),
     );
 
@@ -210,8 +205,8 @@ class _QrTransactionScreenState extends State<QrTransactionScreen> {
       SnackBar(
         content: Text(
           bonusPoints > 0
-              ? '${finalCustomer.fullName} hesabına puan eklendi. Kampanya bonusu: $bonusPoints'
-              : '${finalCustomer.fullName} hesabına puan eklendi',
+              ? '${finalCustomer.fullName} hesabına TL eklendi. Kampanya bonusu: $bonusPoints TL'
+              : '${finalCustomer.fullName} hesabına TL eklendi',
         ),
       ),
     );
@@ -274,7 +269,7 @@ class _QrTransactionScreenState extends State<QrTransactionScreen> {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Müşteri seç, hesap tutarını gir, sistem puanı ve kampanyayı otomatik hesaplasın.',
+                      'Müşteri seç, hesap tutarını gir, sistem TL bakiyesini ve kampanyayı otomatik hesaplasın.',
                       style: TextStyle(color: Colors.white70),
                     ),
                   ],
@@ -324,15 +319,21 @@ class _QrTransactionScreenState extends State<QrTransactionScreen> {
                 Builder(
                   builder: (context) {
                     final uniqueCustomers = {
-                      for (final customer in customers) customer.id: customer
+                      for (final customer in customers) customer.id: customer,
                     }.values.toList();
 
                     final filteredCustomers = searchText.isEmpty
                         ? uniqueCustomers
                         : uniqueCustomers.where((customer) {
-                            return customer.fullName.toLowerCase().contains(searchText) ||
-                                customer.phone.toLowerCase().contains(searchText) ||
-                                customer.email.toLowerCase().contains(searchText);
+                            return customer.fullName.toLowerCase().contains(
+                                  searchText,
+                                ) ||
+                                customer.phone.toLowerCase().contains(
+                                  searchText,
+                                ) ||
+                                customer.email.toLowerCase().contains(
+                                  searchText,
+                                );
                           }).toList();
 
                     if (filteredCustomers.isEmpty) {
@@ -350,14 +351,18 @@ class _QrTransactionScreenState extends State<QrTransactionScreen> {
                           color: isSelected ? const Color(0xFFEDE7F6) : null,
                           child: ListTile(
                             leading: CircleAvatar(
-                              backgroundColor: isSelected ? Colors.green : Colors.deepPurple,
+                              backgroundColor: isSelected
+                                  ? Colors.green
+                                  : Colors.deepPurple,
                               child: Icon(
                                 isSelected ? Icons.check : Icons.person,
                                 color: Colors.white,
                               ),
                             ),
                             title: Text(customer.fullName),
-                            subtitle: Text('${customer.phone}\n${customer.email}\n${customer.totalPoints} puan'),
+                            subtitle: Text(
+                              '${customer.phone}\n${customer.email}\n${customer.totalPoints} TL',
+                            ),
                             isThreeLine: true,
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () {
@@ -385,7 +390,7 @@ class _QrTransactionScreenState extends State<QrTransactionScreen> {
                   hintText: 'Örn: 10000',
                   prefixIcon: Icon(Icons.payments),
                   helperText:
-                      'Puan yüzdesi, işletmenin puanlama kurallarına göre hesaplanır.',
+                      'TL yüzdesi, işletmenin puanlama kurallarına göre hesaplanır.',
                 ),
               ),
 
@@ -396,14 +401,10 @@ class _QrTransactionScreenState extends State<QrTransactionScreen> {
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
-                      const Icon(
-                        Icons.stars,
-                        color: Colors.amber,
-                        size: 42,
-                      ),
+                      const Icon(Icons.stars, color: Colors.amber, size: 42),
                       const SizedBox(height: 12),
                       Text(
-                        '$calculatedPoints Puan',
+                        '$calculatedPoints TL',
                         style: const TextStyle(
                           fontSize: 32,
                           fontWeight: FontWeight.bold,
@@ -412,14 +413,14 @@ class _QrTransactionScreenState extends State<QrTransactionScreen> {
                       const SizedBox(height: 6),
                       Text(
                         calculatedPercent <= 0
-                            ? 'Bu tutar için puan kuralı yok'
+                            ? 'Bu tutar için TL kuralı yok'
                             : 'Uygulanan oran: %$calculatedPercent',
                         style: const TextStyle(color: Colors.black54),
                       ),
                       if (campaignBonusPoints > 0) ...[
                         const SizedBox(height: 12),
                         Text(
-                          'Kampanya Bonusu: +$campaignBonusPoints',
+                          'Kampanya Bonusu: +$campaignBonusPoints TL',
                           style: const TextStyle(
                             color: Colors.green,
                             fontWeight: FontWeight.bold,
@@ -438,9 +439,7 @@ class _QrTransactionScreenState extends State<QrTransactionScreen> {
                 child: ElevatedButton.icon(
                   onPressed: isSaving ? null : saveTransaction,
                   icon: const Icon(Icons.add_circle),
-                  label: Text(
-                    isSaving ? 'Kaydediliyor...' : 'Puanı Müşteriye Ekle',
-                  ),
+                  label: Text(isSaving ? "Kaydediliyor..." : "TL Yükle"),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.deepPurple,
                     foregroundColor: Colors.white,

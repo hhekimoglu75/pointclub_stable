@@ -47,9 +47,7 @@ class _CashboxScreenState extends State<CashboxScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (context) => AddPaymentSheet(
-        businesses: businesses,
-      ),
+      builder: (context) => AddPaymentSheet(businesses: businesses),
     );
   }
 
@@ -68,10 +66,7 @@ class _CashboxScreenState extends State<CashboxScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(
-              'Sil',
-              style: TextStyle(color: Colors.red),
-            ),
+            child: const Text('Sil', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -83,9 +78,9 @@ class _CashboxScreenState extends State<CashboxScreen> {
 
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Tahsilat silindi')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Tahsilat silindi')));
   }
 
   @override
@@ -218,10 +213,7 @@ class _CashboxScreenState extends State<CashboxScreen> {
 class AddPaymentSheet extends StatefulWidget {
   final List<Business> businesses;
 
-  const AddPaymentSheet({
-    super.key,
-    required this.businesses,
-  });
+  const AddPaymentSheet({super.key, required this.businesses});
 
   @override
   State<AddPaymentSheet> createState() => _AddPaymentSheetState();
@@ -334,7 +326,7 @@ class _AddPaymentSheetState extends State<AddPaymentSheet> {
             const SizedBox(height: 18),
 
             DropdownButtonFormField<Business>(
-              value: selectedBusiness,
+              initialValue: selectedBusiness,
               decoration: const InputDecoration(labelText: 'İşletme'),
               items: widget.businesses
                   .map(
@@ -370,7 +362,7 @@ class _AddPaymentSheetState extends State<AddPaymentSheet> {
                 SizedBox(
                   width: 110,
                   child: DropdownButtonFormField<String>(
-                    value: selectedCurrency,
+                    initialValue: selectedCurrency,
                     decoration: const InputDecoration(labelText: 'Para'),
                     items: const [
                       DropdownMenuItem(value: 'TRY', child: Text('TRY')),
@@ -391,8 +383,10 @@ class _AddPaymentSheetState extends State<AddPaymentSheet> {
             const SizedBox(height: 14),
 
             DropdownButtonFormField<String>(
-              value: selectedMethod,
-              decoration: const InputDecoration(labelText: 'Ödeme Yeri / Şekli'),
+              initialValue: selectedMethod,
+              decoration: const InputDecoration(
+                labelText: 'Ödeme Yeri / Şekli',
+              ),
               items: const [
                 DropdownMenuItem(value: 'cash', child: Text('Nakit')),
                 DropdownMenuItem(value: 'bank', child: Text('Banka')),

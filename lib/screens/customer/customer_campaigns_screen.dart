@@ -7,10 +7,7 @@ import '../../services/campaign_service.dart';
 class CustomerCampaignsScreen extends StatelessWidget {
   final Business business;
 
-  const CustomerCampaignsScreen({
-    super.key,
-    required this.business,
-  });
+  const CustomerCampaignsScreen({super.key, required this.business});
 
   String campaignTypeText(String type) {
     switch (type) {
@@ -40,7 +37,7 @@ class CustomerCampaignsScreen extends StatelessWidget {
       return '${campaign.requiredPoints} puan şartı';
     }
 
-    return 'Şartsız kampanya';
+    return 'Size özel doğum günü hediyesi';
   }
 
   @override
@@ -123,100 +120,96 @@ class CustomerCampaignsScreen extends StatelessWidget {
                   ),
                 )
               else
-                ...campaigns.map(
-                  (campaign) {
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 14),
-                      child: Padding(
-                        padding: const EdgeInsets.all(18),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                const CircleAvatar(
-                                  backgroundColor: Colors.deepPurple,
-                                  child: Icon(
-                                    Icons.campaign,
-                                    color: Colors.white,
+                ...campaigns.map((campaign) {
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 14),
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const CircleAvatar(
+                                backgroundColor: Colors.deepPurple,
+                                child: Icon(
+                                  Icons.campaign,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Text(
+                                  campaign.title,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                                const SizedBox(width: 14),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          Text(
+                            campaign.description,
+                            style: const TextStyle(color: Colors.black87),
+                          ),
+
+                          const SizedBox(height: 14),
+
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF0E9FF),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.card_giftcard,
+                                  color: Colors.deepPurple,
+                                ),
+                                const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
-                                    campaign.title,
+                                    campaign.rewardDescription.isEmpty
+                                        ? 'Ödül tanımı yok'
+                                        : campaign.rewardDescription,
                                     style: const TextStyle(
-                                      fontSize: 18,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                 ),
                               ],
                             ),
+                          ),
 
-                            const SizedBox(height: 12),
+                          const SizedBox(height: 12),
 
-                            Text(
-                              campaign.description,
-                              style: const TextStyle(color: Colors.black87),
-                            ),
-
-                            const SizedBox(height: 14),
-
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF0E9FF),
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.card_giftcard,
-                                    color: Colors.deepPurple,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      campaign.rewardDescription.isEmpty
-                                          ? 'Ödül tanımı yok'
-                                          : campaign.rewardDescription,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            const SizedBox(height: 12),
-
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    campaignTypeText(campaign.campaignType),
-                                    style: const TextStyle(
-                                      color: Colors.black54,
-                                    ),
-                                  ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  campaignTypeText(campaign.campaignType),
+                                  style: const TextStyle(color: Colors.black54),
                                 ),
-                                Text(
-                                  conditionText(campaign),
-                                  style: const TextStyle(
-                                    color: Colors.black54,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                              ),
+                              Text(
+                                conditionText(campaign),
+                                style: const TextStyle(
+                                  color: Colors.black54,
+                                  fontWeight: FontWeight.bold,
                                 ),
-                              ],
-                            ),
-                          ],
-                        ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                }),
             ],
           );
         },

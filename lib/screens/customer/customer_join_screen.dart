@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../models/business.dart';
 import '../../services/business_service.dart';
 import 'customer_login_screen.dart';
+import 'customer_scan_result_screen.dart';
+import 'business_qr_scanner_screen.dart';
 
 class CustomerJoinScreen extends StatefulWidget {
   const CustomerJoinScreen({super.key});
@@ -19,9 +21,9 @@ class _CustomerJoinScreenState extends State<CustomerJoinScreen> {
     final cleanCode = code.trim().toUpperCase();
 
     if (cleanCode.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('İşletme kodu giriniz')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('İşletme kodu giriniz')));
       return;
     }
 
@@ -38,9 +40,9 @@ class _CustomerJoinScreenState extends State<CustomerJoinScreen> {
     });
 
     if (business == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('İşletme kodu bulunamadı')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('İşletme kodu bulunamadı')));
       return;
     }
 
@@ -54,15 +56,25 @@ class _CustomerJoinScreenState extends State<CustomerJoinScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => CustomerLoginScreen(
-          business: business,
-        ),
+        builder: (context) => CustomerLoginScreen(business: business),
       ),
     );
   }
 
-  void scanQrDemo() {
-    openBusiness('SALUTE');
+  Future<void> scanQr() async {
+    final qrData = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => const BusinessQrScannerScreen()),
+    );
+
+    if (qrData == null || qrData.isEmpty || !mounted) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CustomerScanResultScreen(qrData: qrData),
+      ),
+    );
   }
 
   @override
@@ -86,7 +98,7 @@ class _CustomerJoinScreenState extends State<CustomerJoinScreen> {
               borderRadius: BorderRadius.circular(30),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
+                  color: Colors.black.withValues(alpha: 0.08),
                   blurRadius: 24,
                   offset: const Offset(0, 12),
                 ),
@@ -103,10 +115,7 @@ class _CustomerJoinScreenState extends State<CustomerJoinScreen> {
                 const SizedBox(height: 20),
                 const Text(
                   'İşletmeye Katıl',
-                  style: TextStyle(
-                    fontSize: 31,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 31, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 const Text(
@@ -119,11 +128,14 @@ class _CustomerJoinScreenState extends State<CustomerJoinScreen> {
                   width: double.infinity,
                   height: 58,
                   child: ElevatedButton.icon(
-                    onPressed: isLoading ? null : scanQrDemo,
+                    onPressed: isLoading ? null : scanQr,
                     icon: const Icon(Icons.qr_code_scanner),
                     label: const Text(
                       'QR / Barkod Tara',
-                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.deepPurple,
@@ -140,7 +152,10 @@ class _CustomerJoinScreenState extends State<CustomerJoinScreen> {
                     Expanded(child: Divider(color: Colors.grey.shade300)),
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Text('veya', style: TextStyle(color: Colors.black45)),
+                      child: Text(
+                        'veya',
+                        style: TextStyle(color: Colors.black45),
+                      ),
                     ),
                     Expanded(child: Divider(color: Colors.grey.shade300)),
                   ],
@@ -154,7 +169,9 @@ class _CustomerJoinScreenState extends State<CustomerJoinScreen> {
                     if (value != upper) {
                       codeController.value = TextEditingValue(
                         text: upper,
-                        selection: TextSelection.collapsed(offset: upper.length),
+                        selection: TextSelection.collapsed(
+                          offset: upper.length,
+                        ),
                       );
                     }
                   },
@@ -186,18 +203,15 @@ class _CustomerJoinScreenState extends State<CustomerJoinScreen> {
                       ),
                     ),
                     child: Text(
-                      isLoading ? 'Kontrol Ediliyor...' : 'İşletme Koduyla Devam Et',
+                      isLoading
+                          ? 'Kontrol Ediliyor...'
+                          : 'İşletme Koduyla Devam Et',
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Test kodu: SALUTE',
-                  style: TextStyle(fontSize: 13, color: Colors.black45),
                 ),
               ],
             ),

@@ -73,6 +73,7 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
     );
 
     if (firstConfirm != true) return;
+    if (!mounted) return;
 
     final secondConfirm = await showDialog<bool>(
       context: context,
@@ -86,10 +87,7 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(
-              'Evet, Sil',
-              style: TextStyle(color: Colors.red),
-            ),
+            child: const Text('Evet, Sil', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -101,9 +99,9 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
 
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${business.name} silindi')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('${business.name} silindi')));
   }
 
   Widget sectionTitle(String title, Color color) {
@@ -125,9 +123,9 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       margin: const EdgeInsets.only(right: 8, top: 8),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.35)),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Text(
         text,
@@ -151,9 +149,7 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => BusinessDetailScreen(
-                business: business,
-              ),
+              builder: (context) => BusinessDetailScreen(business: business),
             ),
           );
         },
@@ -198,10 +194,7 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
                           contractStatusText(business.contractStatus),
                           contractColor,
                         ),
-                        infoChip(
-                          contractWarningText(business),
-                          contractColor,
-                        ),
+                        infoChip(contractWarningText(business), contractColor),
                       ],
                     ),
                   ],
@@ -231,7 +224,9 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
         stream: BusinessService.watchAllBusinesses(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(child: Text('İşletmeler yüklenirken hata oluştu'));
+            return const Center(
+              child: Text('İşletmeler yüklenirken hata oluştu'),
+            );
           }
 
           if (!snapshot.hasData) {
@@ -239,10 +234,12 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
           }
 
           final businesses = snapshot.data!;
-          final activeBusinesses =
-              businesses.where((business) => business.isActive).toList();
-          final passiveBusinesses =
-              businesses.where((business) => !business.isActive).toList();
+          final activeBusinesses = businesses
+              .where((business) => business.isActive)
+              .toList();
+          final passiveBusinesses = businesses
+              .where((business) => !business.isActive)
+              .toList();
 
           if (businesses.isEmpty) {
             return const Center(

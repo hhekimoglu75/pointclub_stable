@@ -10,10 +10,7 @@ import 'customer_main_screen.dart';
 class CustomerLoginScreen extends StatefulWidget {
   final Business business;
 
-  const CustomerLoginScreen({
-    super.key,
-    required this.business,
-  });
+  const CustomerLoginScreen({super.key, required this.business});
 
   @override
   State<CustomerLoginScreen> createState() => _CustomerLoginScreenState();
@@ -87,11 +84,9 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
     final password = passwordController.text.trim();
 
     if (email.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('E-posta ve şifre giriniz'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('E-posta ve şifre giriniz')));
       return;
     }
 
@@ -126,20 +121,16 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => CustomerMainScreen(
-            business: widget.business,
-            customer: customer,
-          ),
+          builder: (context) =>
+              CustomerMainScreen(business: widget.business, customer: customer),
         ),
       );
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Giriş başarısız: $e'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Giriş başarısız: $e')));
     }
 
     if (!mounted) return;
@@ -148,7 +139,6 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
       isLoading = false;
     });
   }
-
 
   Future<void> sendPasswordResetEmail() async {
     final email = emailController.text.trim().toLowerCase();
@@ -169,7 +159,9 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Şifre sıfırlama bağlantısı e-posta adresinize gönderildi'),
+          content: Text(
+            'Şifre sıfırlama bağlantısı e-posta adresinize gönderildi',
+          ),
         ),
       );
     } on FirebaseAuthException catch (e) {
@@ -183,15 +175,15 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
         message = 'Geçerli bir e-posta giriniz';
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Hata: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Hata: $e')));
     }
   }
 
@@ -223,9 +215,7 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
     if (isCheckingSavedLogin) {
       return const Scaffold(
         backgroundColor: Color(0xFFF8F5FF),
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
+        body: Center(child: CircularProgressIndicator()),
       );
     }
 
@@ -247,7 +237,7 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
               borderRadius: BorderRadius.circular(30),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
+                  color: Colors.black.withValues(alpha: 0.08),
                   blurRadius: 24,
                   offset: const Offset(0, 12),
                 ),
@@ -256,11 +246,7 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.person,
-                  size: 78,
-                  color: Colors.deepPurple,
-                ),
+                const Icon(Icons.person, size: 78, color: Colors.deepPurple),
 
                 const SizedBox(height: 18),
 
@@ -333,9 +319,7 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
                   child: ElevatedButton.icon(
                     onPressed: isLoading ? null : login,
                     icon: const Icon(Icons.login),
-                    label: Text(
-                      isLoading ? 'Giriş yapılıyor...' : 'Giriş Yap',
-                    ),
+                    label: Text(isLoading ? 'Giriş yapılıyor...' : 'Giriş Yap'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.deepPurple,
                       foregroundColor: Colors.white,

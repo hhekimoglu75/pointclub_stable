@@ -6,10 +6,7 @@ import '../../services/point_transaction_service.dart';
 class PointTransactionsScreen extends StatelessWidget {
   final Business business;
 
-  const PointTransactionsScreen({
-    super.key,
-    required this.business,
-  });
+  const PointTransactionsScreen({super.key, required this.business});
 
   String formatDateTime(DateTime date) {
     return '${date.day.toString().padLeft(2, '0')}.'
@@ -19,12 +16,34 @@ class PointTransactionsScreen extends StatelessWidget {
         '${date.minute.toString().padLeft(2, '0')}';
   }
 
+  Color transactionColor(PointTransaction transaction) {
+    if (transaction.type == 'spend') return Colors.red;
+    if (transaction.type == 'birthday_bonus') return Colors.purple;
+    if (transaction.type == 'campaign_bonus') return Colors.orange;
+    return Colors.green;
+  }
+
+  IconData transactionIcon(PointTransaction transaction) {
+    if (transaction.type == 'spend') return Icons.remove_circle;
+    if (transaction.type == 'birthday_bonus') return Icons.cake;
+    if (transaction.type == 'campaign_bonus') return Icons.card_giftcard;
+    return Icons.add_circle;
+  }
+
+  String transactionAmountText(PointTransaction transaction) {
+    if (transaction.type == 'spend') {
+      return '-${transaction.earnedPoints.abs()} TL';
+    }
+
+    return '+${transaction.earnedPoints.abs()} TL';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F5FF),
       appBar: AppBar(
-        title: const Text('Puan Hareketleri'),
+        title: const Text('TL Hareketleri'),
         backgroundColor: Colors.deepPurple,
         foregroundColor: Colors.white,
       ),
@@ -32,7 +51,7 @@ class PointTransactionsScreen extends StatelessWidget {
         stream: PointTransactionService.watchByBusiness(business.id),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(child: Text('Puan hareketleri yüklenemedi'));
+            return const Center(child: Text('TL hareketleri yüklenemedi'));
           }
 
           if (!snapshot.hasData) {
@@ -44,7 +63,7 @@ class PointTransactionsScreen extends StatelessWidget {
           if (transactions.isEmpty) {
             return const Center(
               child: Text(
-                'Henüz puan hareketi yok',
+                'Henüz TL hareketi yok',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
             );
@@ -62,7 +81,11 @@ class PointTransactionsScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.receipt_long, color: Colors.white, size: 42),
+                    const Icon(
+                      Icons.receipt_long,
+                      color: Colors.white,
+                      size: 42,
+                    ),
                     const SizedBox(height: 14),
                     Text(
                       business.name,
@@ -74,7 +97,7 @@ class PointTransactionsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Müşterilere verilen puan işlemleri',
+                      'Müşterilere verilen TL işlemleri',
                       style: TextStyle(color: Colors.white70),
                     ),
                   ],
@@ -83,14 +106,19 @@ class PointTransactionsScreen extends StatelessWidget {
 
               const SizedBox(height: 20),
 
-              ...transactions.map(
-                (transaction) => Card(
+              ...transactions.map((transaction) {
+                final color = transactionColor(transaction);
+
+                return Card(
                   margin: const EdgeInsets.only(bottom: 14),
                   child: ListTile(
                     contentPadding: const EdgeInsets.all(18),
-                    leading: const CircleAvatar(
-                      backgroundColor: Colors.green,
-                      child: Icon(Icons.stars, color: Colors.white),
+                    leading: CircleAvatar(
+                      backgroundColor: color,
+                      child: Icon(
+                        transactionIcon(transaction),
+                        color: Colors.white,
+                      ),
                     ),
                     title: Text(
                       transaction.customerName,
@@ -104,16 +132,16 @@ class PointTransactionsScreen extends StatelessWidget {
                       'Not: ${transaction.note}',
                     ),
                     trailing: Text(
-                      '+${transaction.earnedPoints}',
-                      style: const TextStyle(
-                        color: Colors.green,
+                      transactionAmountText(transaction),
+                      style: TextStyle(
+                        color: color,
                         fontWeight: FontWeight.bold,
                         fontSize: 20,
                       ),
                     ),
                   ),
-                ),
-              ),
+                );
+              }),
             ],
           );
         },
